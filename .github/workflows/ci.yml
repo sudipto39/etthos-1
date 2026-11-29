@@ -59,6 +59,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Generate Prisma client
+        run: pnpm --filter @repo/database db:generate
+
+      - name: Run workflow verification tests
+        if: needs.changes.outputs.journal == 'true' || needs.changes.outputs.shared == 'true'
+        run: node apps/journal/scripts/verify-workflow.mjs
+
       - name: Lint and build journal scope
         if: needs.changes.outputs.journal == 'true' || needs.changes.outputs.shared == 'true'
         run: |

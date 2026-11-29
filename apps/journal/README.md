@@ -4,14 +4,14 @@ This app now runs on PostgreSQL and supports a stored review workflow with dashb
 
 ## Current Stack
 
-- App: Next.js journal app in `/Users/riteshhooda/Desktop/etthos-1/apps/journal`
-- Database: PostgreSQL `pencil` for current local development
-- Prisma schema: `/Users/riteshhooda/Desktop/etthos-1/packages/database/prisma/schema.prisma`
+- App: Next.js journal app in `apps/journal`
+- Database: PostgreSQL (local Docker container on port 5434 or local instance)
+- Prisma schema: `packages/database/prisma/schema.prisma`
 - Mail transport: Gmail SMTP via `nodemailer`
 
 ## Environment
 
-The journal app expects these values in `/Users/riteshhooda/Desktop/etthos-1/apps/journal/.env`:
+The journal app expects these values in `apps/journal/.env`:
 
 ```env
 DATABASE_URL="postgresql://ritesh:ritesh25@localhost:5432/pencil"
@@ -105,7 +105,7 @@ The reviewer can:
 
 ## Mail Behavior
 
-Mail is handled in `/Users/riteshhooda/Desktop/etthos-1/apps/journal/src/lib/mail.ts`.
+Mail is handled in `apps/journal/src/lib/mail.ts`.
 
 Current events that send email:
 
@@ -127,7 +127,7 @@ Current recipient behavior:
 - Mail links use `APP_URL`, so set it to your production domain before launch.
 - Manuscript uploads now go through `/api/uploads/manuscript`.
 - Local-disk upload storage works for a traditional server deployment. If you deploy on ephemeral/serverless infrastructure, move the storage layer to S3, R2, or similar object storage.
-- Real editorial board and journal metadata can be reapplied to the Postgres database with `/Users/riteshhooda/Desktop/etthos-1/apps/journal/scripts/sync-production-content.sql`.
+- Real editorial board and journal metadata can be reapplied to the Postgres database with `apps/journal/scripts/sync-production-content.sql`.
 
 ## Important Routes
 
@@ -148,7 +148,7 @@ The seed script creates an editor and a reviewer account. Both passwords come
 from the environment, so set them before running it:
 
 ```bash
-SEED_EDITOR_PASSWORD=... SEED_REVIEWER_PASSWORD=... pnpm tsx scripts/seed.ts
+SEED_EDITOR_PASSWORD=... SEED_REVIEWER_PASSWORD=... pnpm dlx tsx scripts/seed.ts
 ```
 
 Optional overrides: `SEED_EDITOR_EMAIL` (default `editor@journal.com`) and

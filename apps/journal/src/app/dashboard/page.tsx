@@ -94,6 +94,7 @@ type ReviewAssignmentRecord = {
   manuscript?: {
     id: string;
     title: string;
+    abstract?: string | null;
     status: string;
     fileUrl?: string | null;
     updatedAt?: string;
@@ -166,15 +167,28 @@ function statusClasses(status: string) {
   if (status === "ACCEPTED" || status === "SUBMITTED") {
     return "border-emerald-600/20 bg-emerald-600/10 text-emerald-700";
   }
-  if (status === "REJECTED" || status === "DECLINED") {
+  if (
+    status === "REJECTED" ||
+    status === "DECLINED" ||
+    status === "DESK_REJECTED"
+  ) {
     return "border-red-600/20 bg-red-600/10 text-red-700";
   }
   if (
     status === "UNDER_REVIEW" ||
     status === "ASSIGNED" ||
-    status === "ACCEPTED"
+    status === "SCREENING"
   ) {
     return "border-teal-700/20 bg-teal-700/10 text-teal-800";
+  }
+  if (status === "AWAITING_DECISION") {
+    return "border-amber-600/20 bg-amber-600/10 text-amber-800 font-semibold";
+  }
+  if (status === "REVISION_REQUESTED" || status === "REVISED") {
+    return "border-purple-600/20 bg-purple-600/10 text-purple-700";
+  }
+  if (status === "WITHDRAWN") {
+    return "border-zinc-500/20 bg-zinc-500/10 text-zinc-600";
   }
   return "border-border bg-accent/60 text-muted-foreground";
 }
@@ -192,6 +206,27 @@ export default function DashboardPage() {
       string,
       { decision: string; content: string; confidentialComments: string }
     >
+  >({});
+  const [deskRejectForms, setDeskRejectForms] = useState<
+    Record<string, { reason: string }>
+  >({});
+  const [showDeskReject, setShowDeskReject] = useState<Record<string, boolean>>(
+    {},
+  );
+  const [decisionForms, setDecisionForms] = useState<
+    Record<string, { decision: string; decisionNote: string }>
+  >({});
+  const [showDecisionModal, setShowDecisionModal] = useState<
+    Record<string, boolean>
+  >({});
+  const [revisionFiles, setRevisionFiles] = useState<
+    Record<string, File | null>
+  >({});
+  const [revisionLetters, setRevisionLetters] = useState<
+    Record<string, string>
+  >({});
+  const [showRevisionForm, setShowRevisionForm] = useState<
+    Record<string, boolean>
   >({});
   const [reviewerForm, setReviewerForm] = useState({
     firstName: "",
@@ -257,10 +292,10 @@ export default function DashboardPage() {
     loadDashboard();
   }, []);
 
-  async function handleDeleteManuscript(manuscriptId: string) {
+  async function handleWithdrawManuscript(manuscriptId: string) {
     if (
       !window.confirm(
-        "Are you sure you want to delete this manuscript? This action cannot be undone and will delete all reviews and assignments.",
+        "Are you sure you want to withdraw this manuscript? It will be marked as Withdrawn and safely archived.",
       )
     ) {
       return;
@@ -271,13 +306,137 @@ export default function DashboardPage() {
       await apiRequest(`/api/manuscripts/${manuscriptId}`, "DELETE");
       setMessage({
         tone: "success",
-        text: "Manuscript successfully deleted.",
+        text: "Manuscript successfully withdrawn.",
       });
       await loadDashboard();
     } catch (err) {
       setMessage({
         tone: "error",
-        text: getErrorMessage(err, "Failed to delete manuscript"),
+        text: getErrorMessage(err, "Failed to withdraw manuscript"),
+      });
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  async function handleScreen(
+    manuscriptId: string,
+    action: "PASS" | "DESK_REJECT",
+  ) {
+    const reason = deskRejectForms[manuscriptId]?.reason || "";
+    if (action === "DESK_REJECT" && reason.trim().length < 5) {
+      setMessage({
+        tone: "error",
+        text: "Please provide a formal desk rejection reason (minimum 5 characters).",
+      });
+      return;
+    }
+    try {
+      setBusyKey(`screen-${manuscriptId}-${action}`);
+      setMessage(null);
+      const res = await apiRequest<{ message: string }>(
+        `/api/manuscripts/${manuscriptId}/screen`,
+        "POST",
+        {
+          action,
+          reason: action === "DESK_REJECT" ? reason : undefined,
+        },
+      );
+      setMessage({
+        tone: "success",
+        text: res.message || "Manuscript screening completed.",
+      });
+      setShowDeskReject((prev) => ({ ...prev, [manuscriptId]: false }));
+      await loadDashboard();
+    } catch (err) {
+      setMessage({
+        tone: "error",
+        text: getErrorMessage(err, "Failed to complete screening"),
+      });
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  async function handleEditorDecision(manuscriptId: string) {
+    const form = decisionForms[manuscriptId] || {
+      decision: "ACCEPT",
+      decisionNote: "",
+    };
+    if (form.decisionNote.trim().length < 5) {
+      setMessage({
+        tone: "error",
+        text: "Please enter decision comments / instructions for the author (minimum 5 characters).",
+      });
+      return;
+    }
+    try {
+      setBusyKey(`decision-${manuscriptId}`);
+      setMessage(null);
+      const res = await apiRequest<{ message: string }>(
+        `/api/manuscripts/${manuscriptId}/decision`,
+        "POST",
+        form,
+      );
+      setMessage({
+        tone: "success",
+        text: res.message || "Editorial decision recorded.",
+      });
+      setShowDecisionModal((prev) => ({ ...prev, [manuscriptId]: false }));
+      await loadDashboard();
+    } catch (err) {
+      setMessage({
+        tone: "error",
+        text: getErrorMessage(err, "Failed to record editorial decision"),
+      });
+    } finally {
+      setBusyKey(null);
+    }
+  }
+
+  async function handleSubmitRevision(manuscriptId: string) {
+    const file = revisionFiles[manuscriptId];
+    if (!file) {
+      setMessage({
+        tone: "error",
+        text: "Please select your revised manuscript file.",
+      });
+      return;
+    }
+    try {
+      setBusyKey(`revision-${manuscriptId}`);
+      setMessage(null);
+
+      const uploadForm = new FormData();
+      uploadForm.append("file", file);
+      const uploadRes = await fetch("/api/uploads/manuscript", {
+        method: "POST",
+        body: uploadForm,
+      });
+      const uploadJson = await uploadRes.json();
+      if (!uploadRes.ok) {
+        throw new Error(uploadJson.error || "Failed to upload revised file");
+      }
+
+      const res = await apiRequest<{ message: string }>(
+        `/api/manuscripts/${manuscriptId}/revise`,
+        "POST",
+        {
+          fileUrl: uploadJson.file.url,
+          responseLetter: revisionLetters[manuscriptId] || undefined,
+        },
+      );
+      setMessage({
+        tone: "success",
+        text: res.message || "Revision uploaded successfully.",
+      });
+      setShowRevisionForm((prev) => ({ ...prev, [manuscriptId]: false }));
+      setRevisionFiles((prev) => ({ ...prev, [manuscriptId]: null }));
+      await loadDashboard();
+    } catch (err) {
+      setMessage({
+        tone: "error",
+        text: getErrorMessage(err, "Failed to submit revision"),
       });
     } finally {
       setBusyKey(null);
@@ -928,6 +1087,100 @@ export default function DashboardPage() {
                               ))}
                             </div>
                           )}
+
+                          {manuscript.status === "REVISION_REQUESTED" && (
+                            <div className="mt-5 rounded-2xl border border-purple-500/30 bg-purple-500/5 p-4 space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                  <h4 className="font-semibold text-purple-900 text-sm">
+                                    Revisions Requested by Handling Editor
+                                  </h4>
+                                  <p className="text-xs text-muted-foreground">
+                                    Please address the reviewer comments and upload your revised manuscript.
+                                  </p>
+                                </div>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="border-purple-600/30 text-purple-800 hover:bg-purple-500/10"
+                                  onClick={() =>
+                                    setShowRevisionForm((prev) => ({
+                                      ...prev,
+                                      [manuscript.id]: !prev[manuscript.id],
+                                    }))
+                                  }
+                                >
+                                  {showRevisionForm[manuscript.id]
+                                    ? "Cancel Revision Form"
+                                    : "Upload Revised Manuscript"}
+                                </Button>
+                              </div>
+
+                              {manuscript.decisionNote && (
+                                <div className="rounded-xl border border-purple-500/20 bg-background/80 p-3 text-xs text-muted-foreground leading-relaxed">
+                                  <strong className="text-purple-900 block font-medium mb-1">
+                                    Editor Instructions:
+                                  </strong>
+                                  {manuscript.decisionNote}
+                                </div>
+                              )}
+
+                              {showRevisionForm[manuscript.id] && (
+                                <div className="space-y-3 pt-2 border-t border-purple-500/20">
+                                  <div>
+                                    <label className="block text-xs font-semibold text-primary mb-1">
+                                      Revised Manuscript File (Anonymized) *
+                                    </label>
+                                    <input
+                                      type="file"
+                                      accept=".pdf,.doc,.docx"
+                                      className="w-full text-xs"
+                                      onChange={(e) =>
+                                        setRevisionFiles((prev) => ({
+                                          ...prev,
+                                          [manuscript.id]: e.target.files?.[0] || null,
+                                        }))
+                                      }
+                                    />
+                                    <p className="text-[11px] text-muted-foreground mt-1">
+                                      Ensure author names and affiliations remain removed for double-blind re-review.
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <label className="block text-xs font-semibold text-primary mb-1">
+                                      Point-by-Point Response to Reviewer Comments
+                                    </label>
+                                    <textarea
+                                      rows={4}
+                                      className="w-full px-3 py-2 text-xs rounded-md border border-input bg-background leading-relaxed"
+                                      placeholder="Explain how each comment or critique was addressed in the revised text..."
+                                      value={revisionLetters[manuscript.id] || ""}
+                                      onChange={(e) =>
+                                        setRevisionLetters((prev) => ({
+                                          ...prev,
+                                          [manuscript.id]: e.target.value,
+                                        }))
+                                      }
+                                    />
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    disabled={
+                                      !revisionFiles[manuscript.id] ||
+                                      busyKey === `revision-${manuscript.id}`
+                                    }
+                                    onClick={() => handleSubmitRevision(manuscript.id)}
+                                  >
+                                    {busyKey === `revision-${manuscript.id}`
+                                      ? "Uploading Revision..."
+                                      : "Submit Revised Manuscript"}
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       ))
                     )}
@@ -983,6 +1236,15 @@ export default function DashboardPage() {
                                   {assignment.status.replaceAll("_", " ")}
                                 </span>
                               </div>
+
+                              {assignment.manuscript?.abstract && (
+                                <div className="mt-3.5 rounded-xl border border-border/60 bg-[hsl(var(--paper)/0.6)] p-3.5 text-xs text-muted-foreground leading-relaxed">
+                                  <strong className="text-primary font-medium block mb-1">
+                                    Abstract (Double-Blind Evaluation):
+                                  </strong>
+                                  {assignment.manuscript.abstract}
+                                </div>
+                              )}
 
                               <div className="mt-4 flex flex-wrap gap-3">
                                 {assignment.status === "ASSIGNED" ? (
@@ -1045,6 +1307,10 @@ export default function DashboardPage() {
                                       View Manuscript File
                                     </a>
                                   </Button>
+                                ) : assignment.status === "ASSIGNED" ? (
+                                  <span className="self-center text-xs text-muted-foreground">
+                                    Accept the invitation to access the full manuscript file.
+                                  </span>
                                 ) : (
                                   <p className="text-sm text-muted-foreground">
                                     Manuscript file is not available yet.
@@ -1342,6 +1608,17 @@ export default function DashboardPage() {
                           dueDate: "",
                           editorNotes: "",
                         };
+                        const completedReviews = manuscript.assignments.filter(
+                          (a) => a.status === "SUBMITTED",
+                        ).length;
+                        const isScreening =
+                          manuscript.status === "SUBMITTED" ||
+                          manuscript.status === "SCREENING";
+                        const canDecide =
+                          manuscript.status === "AWAITING_DECISION" ||
+                          (completedReviews >= 2 &&
+                            manuscript.status === "UNDER_REVIEW") ||
+                          manuscript.status === "REVISED";
 
                         return (
                           <div
@@ -1359,6 +1636,9 @@ export default function DashboardPage() {
                                 </p>
                               </div>
                               <div className="flex flex-wrap items-center gap-2">
+                                <span className="inline-flex rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold tracking-wider text-muted-foreground bg-muted/30">
+                                  Reviews: {completedReviews} / 2 completed
+                                </span>
                                 <span
                                   className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] h-fit ${statusClasses(manuscript.status)}`}
                                 >
@@ -1366,19 +1646,225 @@ export default function DashboardPage() {
                                 </span>
                                 <Button
                                   type="button"
-                                  variant="destructive"
+                                  variant="outline"
                                   size="sm"
+                                  className="text-destructive border-destructive/20 hover:bg-destructive/5"
                                   onClick={() =>
-                                    handleDeleteManuscript(manuscript.id)
+                                    handleWithdrawManuscript(manuscript.id)
                                   }
                                   disabled={busyKey === `delete-${manuscript.id}`}
                                 >
                                   {busyKey === `delete-${manuscript.id}`
-                                    ? "Deleting..."
-                                    : "Delete"}
+                                    ? "Withdrawing..."
+                                    : "Withdraw"}
                                 </Button>
                               </div>
                             </div>
+
+                            {/* 1. Preliminary Editorial Screening */}
+                            {isScreening && (
+                              <div className="mt-5 rounded-2xl border border-secondary/20 bg-secondary/5 p-4 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                  <div>
+                                    <h4 className="font-semibold text-primary text-sm">
+                                      Preliminary Editorial Screening
+                                    </h4>
+                                    <p className="text-xs text-muted-foreground">
+                                      Verify scope, compliance, and suitability before inviting reviewers.
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      onClick={() => handleScreen(manuscript.id, "PASS")}
+                                      disabled={busyKey === `screen-${manuscript.id}-PASS`}
+                                    >
+                                      {busyKey === `screen-${manuscript.id}-PASS`
+                                        ? "Passing..."
+                                        : "Pass to Review"}
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="outline"
+                                      className="text-destructive border-destructive/30 hover:bg-destructive/5"
+                                      onClick={() =>
+                                        setShowDeskReject((prev) => ({
+                                          ...prev,
+                                          [manuscript.id]: !prev[manuscript.id],
+                                        }))
+                                      }
+                                    >
+                                      {showDeskReject[manuscript.id]
+                                        ? "Cancel"
+                                        : "Desk Reject"}
+                                    </Button>
+                                  </div>
+                                </div>
+
+                                {showDeskReject[manuscript.id] && (
+                                  <div className="pt-3 space-y-2 border-t border-border/40">
+                                    <label className="block text-xs font-semibold text-destructive">
+                                      Formal Desk Rejection Reason (sent to author via email) *
+                                    </label>
+                                    <textarea
+                                      rows={3}
+                                      className="w-full px-3 py-2 text-xs rounded-md border border-input bg-background leading-relaxed"
+                                      placeholder="State reason: out of journal scope, missing ethics statement, severe methodology issues..."
+                                      value={deskRejectForms[manuscript.id]?.reason || ""}
+                                      onChange={(e) =>
+                                        setDeskRejectForms((prev) => ({
+                                          ...prev,
+                                          [manuscript.id]: { reason: e.target.value },
+                                        }))
+                                      }
+                                    />
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="destructive"
+                                      disabled={
+                                        (deskRejectForms[manuscript.id]?.reason || "").trim().length < 5 ||
+                                        busyKey === `screen-${manuscript.id}-DESK_REJECT`
+                                      }
+                                      onClick={() => handleScreen(manuscript.id, "DESK_REJECT")}
+                                    >
+                                      {busyKey === `screen-${manuscript.id}-DESK_REJECT`
+                                        ? "Rejecting..."
+                                        : "Confirm Desk Rejection"}
+                                    </Button>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {/* 2. Formal Editorial Decision Panel */}
+                            {canDecide && (
+                              <div className="mt-5 rounded-2xl border border-teal-600/30 bg-teal-600/5 p-4 space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                  <div>
+                                    <h4 className="font-semibold text-primary text-sm">
+                                      Formal Editorial Decision{" "}
+                                      {manuscript.status === "AWAITING_DECISION" ? "(Ready for Verdict)" : ""}
+                                    </h4>
+                                    <p className="text-xs text-muted-foreground">
+                                      Evaluate reviewer recommendations and issue the final decision letter.
+                                    </p>
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    className="bg-teal-700 hover:bg-teal-800 text-white"
+                                    onClick={() =>
+                                      setShowDecisionModal((prev) => ({
+                                        ...prev,
+                                        [manuscript.id]: !prev[manuscript.id],
+                                      }))
+                                    }
+                                  >
+                                    {showDecisionModal[manuscript.id]
+                                      ? "Close Decision Panel"
+                                      : "Record Editorial Decision"}
+                                  </Button>
+                                </div>
+
+                                {showDecisionModal[manuscript.id] && (
+                                  <div className="pt-3 space-y-3 border-t border-border/40">
+                                    {manuscript.reviews.length > 0 && (
+                                      <div className="space-y-2">
+                                        <label className="block text-xs font-semibold text-primary">
+                                          Submitted Review Reports ({manuscript.reviews.length})
+                                        </label>
+                                        <div className="grid gap-2">
+                                          {manuscript.reviews.map((r, i) => (
+                                            <div
+                                              key={r.id || i}
+                                              className="rounded-xl border border-border/60 bg-card p-3 text-xs space-y-1"
+                                            >
+                                              <div className="flex items-center justify-between font-medium">
+                                                <span>{formatPersonName(r.reviewer)}</span>
+                                                <span
+                                                  className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase ${statusClasses(
+                                                    r.decision,
+                                                  )}`}
+                                                >
+                                                  Verdict: {r.decision.replaceAll("_", " ")}
+                                                </span>
+                                              </div>
+                                              {r.content && (
+                                                <p className="text-muted-foreground italic leading-relaxed">
+                                                  &ldquo;{r.content}&rdquo;
+                                                </p>
+                                              )}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    )}
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                                      <div>
+                                        <label className="block text-xs font-semibold text-primary mb-1">
+                                          Editorial Verdict *
+                                        </label>
+                                        <select
+                                          className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs"
+                                          value={decisionForms[manuscript.id]?.decision || "ACCEPT"}
+                                          onChange={(e) =>
+                                            setDecisionForms((prev) => ({
+                                              ...prev,
+                                              [manuscript.id]: {
+                                                decision: e.target.value,
+                                                decisionNote: prev[manuscript.id]?.decisionNote || "",
+                                              },
+                                            }))
+                                          }
+                                        >
+                                          <option value="ACCEPT">Accept for Publication</option>
+                                          <option value="MINOR_REVISIONS">Minor Revisions</option>
+                                          <option value="MAJOR_REVISIONS">Major Revisions</option>
+                                          <option value="REJECT">Reject Manuscript</option>
+                                        </select>
+                                      </div>
+                                      <div className="md:col-span-2">
+                                        <label className="block text-xs font-semibold text-primary mb-1">
+                                          Decision Letter / Instructions to Author *
+                                        </label>
+                                        <textarea
+                                          rows={4}
+                                          className="w-full px-3 py-2 text-xs rounded-md border border-input bg-background leading-relaxed"
+                                          placeholder="Provide detailed guidance and comments for the author..."
+                                          value={decisionForms[manuscript.id]?.decisionNote || ""}
+                                          onChange={(e) =>
+                                            setDecisionForms((prev) => ({
+                                              ...prev,
+                                              [manuscript.id]: {
+                                                decision: prev[manuscript.id]?.decision || "ACCEPT",
+                                                decisionNote: e.target.value,
+                                              },
+                                            }))
+                                          }
+                                        />
+                                      </div>
+                                    </div>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      disabled={
+                                        (decisionForms[manuscript.id]?.decisionNote || "").trim().length < 5 ||
+                                        busyKey === `decision-${manuscript.id}`
+                                      }
+                                      onClick={() => handleEditorDecision(manuscript.id)}
+                                    >
+                                      {busyKey === `decision-${manuscript.id}`
+                                        ? "Submitting Decision..."
+                                        : "Record & Send Formal Decision"}
+                                    </Button>
+                                  </div>
+                                )}
+                              </div>
+                            )}
 
                             {manuscript.assignments.length > 0 && (
                               <div className="mt-5 grid gap-3 md:grid-cols-2">

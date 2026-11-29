@@ -12,13 +12,25 @@ export interface AuthUser {
   isReviewer: boolean;
 }
 
+interface DecodedJwtToken extends jwt.JwtPayload {
+  userId?: string;
+  email?: string;
+  role?: string;
+}
+
 /** Reads and verifies the JWT cookie. Returns the decoded user or null. */
 export async function getAuthUser(req: NextRequest): Promise<AuthUser | null> {
   const token = req.cookies.get("token")?.value;
   if (!token) return null;
 
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET!) as any;
+    const decoded = jwt.verify(token, env.JWT_SECRET!, {
+      algorithms: ["HS256"],
+      issuer: "etthos-journal",
+      audience: "etthos-journal-users",
+    }) as DecodedJwtToken;
+    if (!decoded.userId) return null;
+
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
       select: {

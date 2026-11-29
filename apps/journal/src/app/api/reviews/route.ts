@@ -6,7 +6,7 @@ import { sendReviewSubmissionEmail } from "@/server/mail";
 import { trySendEmail } from "@/server/mailer";
 import { enforceRateLimit } from "@/server/rate-limit";
 import { createAuditLog } from "@/server/audit";
-import type { Role } from "@repo/database";
+import type { Role, Status } from "@repo/database";
 import { z } from "zod";
 
 const reviewSchema = z
@@ -96,7 +96,15 @@ export async function POST(req: NextRequest) {
           orderBy: { invitedAt: "desc" },
         });
 
-    const effectiveManuscriptId = assignment?.manuscriptId || manuscriptId;
+    // Must have a valid assignment — cannot submit reviews without one
+    if (!assignment) {
+      return NextResponse.json(
+        { error: "No active review assignment found. You must be formally invited to review this manuscript." },
+        { status: 403 },
+      );
+    }
+
+    const effectiveManuscriptId = assignment.manuscriptId;
 
     const manuscript = effectiveManuscriptId
       ? await prisma.manuscript.findUnique({
@@ -170,22 +178,6 @@ export async function POST(req: NextRequest) {
           },
         });
 
-    let newStatus: "REJECTED" | "ACCEPTED" | undefined;
-    if (decision === "REJECT") newStatus = "REJECTED";
-    if (decision === "ACCEPT") newStatus = "ACCEPTED";
-
-    if (newStatus) {
-      await prisma.manuscript.update({
-        where: { id: manuscript.id },
-        data: { status: newStatus, decidedAt: new Date() },
-      });
-    } else {
-      await prisma.manuscript.update({
-        where: { id: manuscript.id },
-        data: { status: "REVISION_REQUESTED" },
-      });
-    }
-
     if (assignment) {
       await prisma.reviewAssignment.update({
         where: { id: assignment.id },
@@ -194,6 +186,38 @@ export async function POST(req: NextRequest) {
           submittedAt: new Date(),
           review: { connect: { id: review.id } },
         },
+      });
+    }
+
+    // Do NOT auto-accept or auto-reject the manuscript based on reviewer advice.
+    // Reviewers advise; the handling Editor makes the final decision.
+    const submittedCount = await prisma.reviewAssignment.count({
+      where: {
+        manuscriptId: manuscript.id,
+        status: "SUBMITTED",
+      },
+    });
+
+    // If target reviews (>= 2) are completed, transition toward editorial decision
+    if (submittedCount >= 2) {
+      try {
+        await prisma.manuscript.update({
+          where: { id: manuscript.id },
+          data: { status: "AWAITING_DECISION" as Status },
+        });
+      } catch {
+        // Fallback if DB enum is not yet migrated to include AWAITING_DECISION
+        if (manuscript.status !== "UNDER_REVIEW") {
+          await prisma.manuscript.update({
+            where: { id: manuscript.id },
+            data: { status: "UNDER_REVIEW" },
+          });
+        }
+      }
+    } else if (manuscript.status !== "UNDER_REVIEW") {
+      await prisma.manuscript.update({
+        where: { id: manuscript.id },
+        data: { status: "UNDER_REVIEW" },
       });
     }
 

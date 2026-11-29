@@ -265,7 +265,7 @@ export default function ReviewersPage() {
                   </Button>
 
                   <p className="text-[11px] text-center text-muted-foreground px-4">
-                    By submitting, you agree to follow the journal's{" "}
+                    By submitting, you agree to follow the journal&apos;s{" "}
                     <span className="text-secondary font-medium">
                       COPE-compliant
                     </span>{" "}

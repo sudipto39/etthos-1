@@ -42,8 +42,8 @@ export async function GET(req: NextRequest) {
       user.role === "SUPER_ADMIN";
 
     const [
-      myManuscripts,
-      pendingAssignments,
+      rawMyManuscripts,
+      rawPendingAssignments,
       submittedReviews,
       reviewerDirectory,
       editorManuscripts,
@@ -64,10 +64,11 @@ export async function GET(req: NextRequest) {
             select: {
               id: true,
               title: true,
+              abstract: true,
               status: true,
               fileUrl: true,
               updatedAt: true,
-              author: { select: USER_SELECT },
+              // Double-Blind: author details omitted completely from reviewer query
             },
           },
           editor: { select: USER_SELECT },
@@ -108,6 +109,76 @@ export async function GET(req: NextRequest) {
           })
         : Promise.resolve([]),
     ]);
+
+    // Double-Blind & Abstract-Only Gate for Reviewers:
+    // If an assignment is not yet accepted, hide the fileUrl so reviewer only sees the title and abstract.
+    const pendingAssignments = rawPendingAssignments.map((assignment) => {
+      const isAccepted = assignment.status === "ACCEPTED";
+      return {
+        ...assignment,
+        manuscript: assignment.manuscript
+          ? {
+              ...assignment.manuscript,
+              fileUrl: isAccepted ? assignment.manuscript.fileUrl : null,
+            }
+          : null,
+      };
+    });
+
+    // Double-Blind Anonymization for Authors:
+    // Mask reviewer identities as "Reviewer 1", "Reviewer 2" and strip confidential comments to editor.
+    const myManuscripts = rawMyManuscripts.map((manuscript) => {
+      const reviewerIdMap = new Map<string, string>();
+      let reviewerIndex = 1;
+
+      const getAnonymousLabel = (reviewerId?: string | null) => {
+        if (!reviewerId) return "Reviewer";
+        if (!reviewerIdMap.has(reviewerId)) {
+          reviewerIdMap.set(reviewerId, `Reviewer ${reviewerIndex++}`);
+        }
+        return reviewerIdMap.get(reviewerId)!;
+      };
+
+      const maskedAssignments = manuscript.assignments.map((assignment) => {
+        const anonLabel = getAnonymousLabel(assignment.reviewerId);
+        return {
+          ...assignment,
+          editorNotes: null, // strip internal notes
+          reviewer: assignment.reviewer
+            ? {
+                id: `masked-${assignment.id}`,
+                firstName: anonLabel,
+                lastName: "",
+                email: "",
+                role: "REVIEWER" as Role,
+                isReviewer: true,
+              }
+            : null,
+        };
+      });
+
+      const maskedReviews = manuscript.reviews.map((rev) => {
+        const anonLabel = getAnonymousLabel(rev.reviewerId);
+        return {
+          ...rev,
+          confidentialComments: null, // strip confidential notes meant only for editors
+          reviewer: rev.reviewer
+            ? {
+                id: `masked-${rev.id}`,
+                firstName: anonLabel,
+                lastName: "",
+                email: "",
+              }
+            : null,
+        };
+      });
+
+      return {
+        ...manuscript,
+        assignments: maskedAssignments,
+        reviews: maskedReviews,
+      };
+    });
 
     return NextResponse.json({
       user: account,

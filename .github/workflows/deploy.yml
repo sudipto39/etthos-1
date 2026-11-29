@@ -58,11 +58,16 @@ jobs:
         env:
           SSH_HOST: ${{ secrets.JOURNAL_SSH_HOST }}
           SSH_KEY: ${{ secrets.JOURNAL_SSH_KEY }}
+          KNOWN_HOST: ${{ secrets.JOURNAL_SSH_KNOWN_HOST }}
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "${SSH_KEY}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "${SSH_HOST}" >> ~/.ssh/known_hosts 2>/dev/null
+          if [ -n "${KNOWN_HOST}" ]; then
+            printf '%s\n' "${KNOWN_HOST}" >> ~/.ssh/known_hosts
+          else
+            ssh-keyscan -H "${SSH_HOST}" >> ~/.ssh/known_hosts 2>/dev/null
+          fi
 
       - name: Deploy over SSH
         env:
@@ -71,13 +76,23 @@ jobs:
           DEPLOY_PATH: ${{ vars.JOURNAL_DEPLOY_PATH }}
           SHA: ${{ github.sha }}
         run: |
-          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "${SSH_USER}@${SSH_HOST}" bash -s <<REMOTE
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "${SSH_USER}@${SSH_HOST}" bash -s "${DEPLOY_PATH}" "${SHA}" << 'REMOTE'
           set -euo pipefail
+          DEPLOY_PATH="$1"
+          SHA="$2"
           cd "${DEPLOY_PATH}"
           git fetch --all --prune
           git checkout "${SHA}"
           git reset --hard "${SHA}"
           pnpm install --frozen-lockfile
+
+          # Ensure backup folder exists and execute pre-migration dump
+          mkdir -p /var/backups/etthos 2>/dev/null || true
+          DB_URL=$(grep '^DATABASE_URL=' packages/database/.env 2>/dev/null | cut -d '=' -f2- | tr -d '"' || true)
+          if [ -n "${DB_URL:-}" ]; then
+            pg_dump "${DB_URL}" > "/var/backups/etthos/pre-deploy-$(date +%Y%m%d%H%M%S).sql" 2>/dev/null || echo "Warning: Pre-deploy DB backup failed or pg_dump unavailable, proceeding anyway"
+          fi
+
           if [ -d packages/database/prisma/migrations ]; then
             pnpm --dir packages/database exec prisma migrate deploy
           else
@@ -85,7 +100,7 @@ jobs:
           fi
           pnpm --filter @repo/database db:generate
           NODE_OPTIONS=--max-old-space-size=4096 pnpm --filter journal build
-          pm2 reload ecosystem.config.cjs --update-env
+          pm2 startOrReload ecosystem.config.cjs --update-env || pm2 restart ecosystem.config.cjs --update-env
           pm2 save
           echo "Journal deploy completed for ${SHA}"
           REMOTE

@@ -62,12 +62,8 @@ export async function POST(
       },
     });
 
-    if (status === "DECLINED") {
-      await prisma.manuscript.update({
-        where: { id: assignment.manuscriptId },
-        data: { status: "SUBMITTED" },
-      });
-    }
+    // If a reviewer declines, the assignment marks DECLINED. Do not reset the manuscript back to SUBMITTED
+    // so other active assignments and reviewer invitations are preserved.
 
     const { emailSent, emailError } = await trySendEmail(
       async () =>

@@ -11,8 +11,20 @@ import { z } from "zod";
 
 const manuscriptSchema = z.object({
   title: z.string().min(3),
-  abstract: z.string().optional(),
+  abstract: z.string().min(10, "Abstract must be at least 10 characters."),
   keywords: z.array(z.string().min(1)).optional(),
+  articleType: z
+    .enum([
+      "RESEARCH_ARTICLE",
+      "REVIEW_ARTICLE",
+      "CASE_STUDY",
+      "SHORT_COMMUNICATION",
+      "EDITORIAL",
+      "LETTER_TO_EDITOR",
+      "BOOK_REVIEW",
+    ])
+    .optional()
+    .default("RESEARCH_ARTICLE"),
   fileUrl: z
     .string()
     .refine(
@@ -23,6 +35,31 @@ const manuscriptSchema = z.object({
       },
     )
     .optional(),
+  coverLetter: z.string().trim().max(5000).optional(),
+  conflictOfInterest: z.string().trim().max(2000).optional(),
+  fundingInfo: z.string().trim().max(2000).optional(),
+  ethicsApproval: z.string().trim().max(2000).optional(),
+  dataAvailability: z.string().trim().max(2000).optional(),
+  coAuthors: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        email: z.string().email(),
+        affiliation: z.string().min(1),
+        orcid: z.string().optional(),
+      }),
+    )
+    .max(25)
+    .optional(),
+  doubleBlindConfirmed: z.boolean().refine((val) => val === true, {
+    message: "You must confirm the manuscript file is anonymized for double-blind review.",
+  }),
+  apcAgreed: z.boolean().refine((val) => val === true, {
+    message: "You must accept the Article Processing Charge terms.",
+  }),
+  noRefundAgreed: z.boolean().refine((val) => val === true, {
+    message: "You must acknowledge the non-refundable policy.",
+  }),
 });
 
 export async function POST(req: NextRequest) {
@@ -46,14 +83,26 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { title, abstract, keywords, fileUrl } = manuscriptSchema.parse(body);
+    const parsed = manuscriptSchema.parse(body);
 
     const manuscript = await prisma.manuscript.create({
       data: {
-        title,
-        abstract,
-        keywords: keywords || [],
-        fileUrl,
+        title: parsed.title,
+        abstract: parsed.abstract,
+        keywords: parsed.keywords || [],
+        articleType: parsed.articleType,
+        fileUrl: parsed.fileUrl,
+        coverLetter: parsed.coverLetter,
+        conflictOfInterest: parsed.conflictOfInterest,
+        fundingInfo: parsed.fundingInfo,
+        ethicsApproval: parsed.ethicsApproval,
+        dataAvailability: parsed.dataAvailability,
+        apcAgreed: true,
+        noRefundAgreed: true,
+        coAuthors:
+          parsed.coAuthors && parsed.coAuthors.length > 0
+            ? (parsed.coAuthors as unknown as Prisma.InputJsonValue)
+            : undefined,
         authorId: user.userId,
         status: "SUBMITTED",
       },

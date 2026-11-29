@@ -90,27 +90,32 @@ function normalizePagination(
 
 export const getJournalInfo = unstable_cache(
   async () => {
-    const journal = (await prisma.journal.findFirst({
-      where: { isActive: true },
-      orderBy: { createdAt: "asc" },
-    })) as JournalRecord | null;
+    try {
+      const journal = (await prisma.journal.findFirst({
+        where: { isActive: true },
+        orderBy: { createdAt: "asc" },
+      })) as JournalRecord | null;
 
-    if (!journal) {
+      if (!journal) {
+        return JOURNAL_INFO_DEFAULTS;
+      }
+
+      const mapped = mapJournalInfo(journal);
+
+      return {
+        ...JOURNAL_INFO_DEFAULTS,
+        ...mapped,
+        subjectArea: mapped.subjectArea || JOURNAL_INFO_DEFAULTS.subjectArea,
+        subjectAreas:
+          mapped.subjectAreas.length > 0
+            ? mapped.subjectAreas
+            : JOURNAL_INFO_DEFAULTS.subjectAreas,
+        description: mapped.description || JOURNAL_INFO_DEFAULTS.description,
+      };
+    } catch (error) {
+      console.warn("Could not reach database for journal info, using defaults:", error);
       return JOURNAL_INFO_DEFAULTS;
     }
-
-    const mapped = mapJournalInfo(journal);
-
-    return {
-      ...JOURNAL_INFO_DEFAULTS,
-      ...mapped,
-      subjectArea: mapped.subjectArea || JOURNAL_INFO_DEFAULTS.subjectArea,
-      subjectAreas:
-        mapped.subjectAreas.length > 0
-          ? mapped.subjectAreas
-          : JOURNAL_INFO_DEFAULTS.subjectAreas,
-      description: mapped.description || JOURNAL_INFO_DEFAULTS.description,
-    };
   },
   ["journal-info-v4"],
   { tags: ["journal-info"], revalidate: STATIC_REVALIDATE_SECONDS },
@@ -124,14 +129,19 @@ export async function getPublishedArticles(limit?: number) {
 
   return unstable_cache(
     async () => {
-      const articles = await prisma.article.findMany({
-        where: { published: true },
-        include: articleInclude,
-        orderBy: [{ publishedDate: "desc" }, { createdAt: "desc" }],
-        ...(take ? { take } : {}),
-      });
+      try {
+        const articles = await prisma.article.findMany({
+          where: { published: true },
+          include: articleInclude,
+          orderBy: [{ publishedDate: "desc" }, { createdAt: "desc" }],
+          ...(take ? { take } : {}),
+        });
 
-      return articles.map((article) => mapArticle(article));
+        return articles.map((article) => mapArticle(article));
+      } catch (err) {
+        console.warn("Could not fetch published articles, returning empty list:", err);
+        return [];
+      }
     },
     ["published-articles", `take:${take ?? "all"}`],
     { tags: ["articles"], revalidate: LIST_REVALIDATE_SECONDS },
@@ -150,24 +160,29 @@ export async function getPublishedArticlesPage(
 
   return unstable_cache(
     async () => {
-      const [total, articles] = await Promise.all([
-        prisma.article.count({ where: { published: true } }),
-        prisma.article.findMany({
-          where: { published: true },
-          include: articleInclude,
-          orderBy: [{ publishedDate: "desc" }, { createdAt: "desc" }],
-          skip,
-          take,
-        }),
-      ]);
+      try {
+        const [total, articles] = await Promise.all([
+          prisma.article.count({ where: { published: true } }),
+          prisma.article.findMany({
+            where: { published: true },
+            include: articleInclude,
+            orderBy: [{ publishedDate: "desc" }, { createdAt: "desc" }],
+            skip,
+            take,
+          }),
+        ]);
 
-      return {
-        items: articles.map((article) => mapArticle(article)),
-        page,
-        pageSize,
-        total,
-        totalPages: Math.max(1, Math.ceil(total / pageSize)),
-      };
+        return {
+          items: articles.map((article) => mapArticle(article)),
+          page,
+          pageSize,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / pageSize)),
+        };
+      } catch (err) {
+        console.warn("Could not fetch articles page, returning default:", err);
+        return { items: [], page: 1, pageSize, total: 0, totalPages: 1 };
+      }
     },
     ["published-articles-page", `page:${page}`, `size:${pageSize}`],
     { tags: ["articles"], revalidate: LIST_REVALIDATE_SECONDS },
@@ -196,19 +211,24 @@ export async function getPublishedArticleBySlug(slug: string) {
 export async function getPublishedIssues() {
   return unstable_cache(
     async () => {
-      const issues = await prisma.issue.findMany({
-        where: { published: true },
-        include: {
-          volume: true,
-          articles: {
-            where: { published: true },
-            select: { id: true },
+      try {
+        const issues = await prisma.issue.findMany({
+          where: { published: true },
+          include: {
+            volume: true,
+            articles: {
+              where: { published: true },
+              select: { id: true },
+            },
           },
-        },
-        orderBy: [{ volume: { year: "desc" } }, { number: "desc" }],
-      });
+          orderBy: [{ volume: { year: "desc" } }, { number: "desc" }],
+        });
 
-      return issues.map((issue) => mapIssueSummary(issue));
+        return issues.map((issue) => mapIssueSummary(issue));
+      } catch (err) {
+        console.warn("Could not fetch published issues, returning empty list:", err);
+        return [];
+      }
     },
     ["published-issues"],
     { tags: ["issues"], revalidate: LIST_REVALIDATE_SECONDS },
@@ -227,30 +247,35 @@ export async function getPublishedIssuesPage(
 
   return unstable_cache(
     async () => {
-      const [total, issues] = await Promise.all([
-        prisma.issue.count({ where: { published: true } }),
-        prisma.issue.findMany({
-          where: { published: true },
-          include: {
-            volume: true,
-            articles: {
-              where: { published: true },
-              select: { id: true },
+      try {
+        const [total, issues] = await Promise.all([
+          prisma.issue.count({ where: { published: true } }),
+          prisma.issue.findMany({
+            where: { published: true },
+            include: {
+              volume: true,
+              articles: {
+                where: { published: true },
+                select: { id: true },
+              },
             },
-          },
-          orderBy: [{ volume: { year: "desc" } }, { number: "desc" }],
-          skip,
-          take,
-        }),
-      ]);
+            orderBy: [{ volume: { year: "desc" } }, { number: "desc" }],
+            skip,
+            take,
+          }),
+        ]);
 
-      return {
-        items: issues.map((issue) => mapIssueSummary(issue)),
-        page,
-        pageSize,
-        total,
-        totalPages: Math.max(1, Math.ceil(total / pageSize)),
-      };
+        return {
+          items: issues.map((issue) => mapIssueSummary(issue)),
+          page,
+          pageSize,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / pageSize)),
+        };
+      } catch (err) {
+        console.warn("Could not fetch published issues page, returning empty list:", err);
+        return { items: [], page: 1, pageSize, total: 0, totalPages: 1 };
+      }
     },
     ["published-issues-page", `page:${page}`, `size:${pageSize}`],
     { tags: ["issues"], revalidate: LIST_REVALIDATE_SECONDS },
@@ -300,19 +325,24 @@ export async function getPublishedIssueBySlug(slug: string) {
 
 export const getEditorialBoardMembers = unstable_cache(
   async () => {
-    const members = await prisma.editorialBoardMember.findMany({
-      where: { isActive: true },
-      include: {
-        affiliation: {
-          select: {
-            institution: true,
+    try {
+      const members = await prisma.editorialBoardMember.findMany({
+        where: { isActive: true },
+        include: {
+          affiliation: {
+            select: {
+              institution: true,
+            },
           },
         },
-      },
-      orderBy: { displayOrder: "asc" },
-    });
+        orderBy: { displayOrder: "asc" },
+      });
 
-    return members.map((member) => mapBoardMember(member as BoardMemberRecord));
+      return members.map((member) => mapBoardMember(member as BoardMemberRecord));
+    } catch (err) {
+      console.warn("Could not fetch board members, returning empty list:", err);
+      return [];
+    }
   },
   ["editorial-board-members-v4"],
   { tags: ["editorial-board"], revalidate: STATIC_REVALIDATE_SECONDS },
