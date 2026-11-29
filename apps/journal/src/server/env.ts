@@ -54,8 +54,13 @@ const data = parsed.success
 
 export const env = {
   ...data,
-  JWT_SECRET:
-    data.JWT_SECRET || "build_time_placeholder_secret_must_be_32_chars_long",
+  JWT_SECRET: (() => {
+    const secret = data.JWT_SECRET;
+    if (!secret && process.env.NODE_ENV === "production" && !process.env.NEXT_PHASE) {
+      throw new Error("JWT_SECRET is required in production. Set a cryptographically random string of at least 32 characters.");
+    }
+    return secret || "build_time_placeholder_secret_must_be_32_chars_long";
+  })(),
   MAX_UPLOAD_MB: data.MAX_UPLOAD_MB || 10,
   EMAIL_SECURE:
     data.EMAIL_SECURE !== undefined

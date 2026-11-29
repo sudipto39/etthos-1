@@ -91,6 +91,23 @@ export async function POST(
       );
     }
 
+    // Double-blind integrity: author cannot review their own manuscript
+    if (reviewerId === manuscript.authorId) {
+      return NextResponse.json(
+        { error: "Cannot assign the manuscript's own author as a reviewer." },
+        { status: 400 },
+      );
+    }
+
+    // State machine guard: cannot assign reviewers to terminal manuscripts
+    const terminalStatuses = ["ACCEPTED", "REJECTED", "PUBLISHED", "WITHDRAWN", "DESK_REJECTED"];
+    if (terminalStatuses.includes(manuscript.status)) {
+      return NextResponse.json(
+        { error: `Cannot assign reviewers to a manuscript with status '${manuscript.status}'.` },
+        { status: 400 },
+      );
+    }
+
     const assignment = await prisma.reviewAssignment.create({
       data: {
         manuscriptId: id,

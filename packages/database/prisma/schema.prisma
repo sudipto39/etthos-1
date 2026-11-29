@@ -365,9 +365,22 @@ model Manuscript {
   abstract           String?
   keywords           String[]
   status             Status             @default(SUBMITTED)
+  articleType        ArticleType        @default(RESEARCH_ARTICLE)
   fileUrl            String?
   editorNotes        String?
   decisionNote       String?
+  deskRejectReason   String?
+  screeningNotes     String?
+  coverLetter        String?
+  conflictOfInterest String?
+  fundingInfo        String?
+  ethicsApproval     String?
+  dataAvailability   String?
+  apcAgreed          Boolean            @default(true)
+  noRefundAgreed     Boolean            @default(true)
+  coAuthors          Json?
+  revisions          Json?
+  targetReviewers    Int                @default(2)
   submittedAt        DateTime           @default(now())
   decidedAt          DateTime?
   createdAt          DateTime           @default(now())
@@ -432,7 +445,10 @@ model Review {
 
 enum Status {
   SUBMITTED
+  SCREENING
+  DESK_REJECTED
   UNDER_REVIEW
+  AWAITING_DECISION
   REVISION_REQUESTED
   REVISED
   ACCEPTED
@@ -497,10 +513,15 @@ enum AuditAction {
   PASSWORD_RESET_REQUESTED
   PASSWORD_RESET_COMPLETED
   MANUSCRIPT_SUBMITTED
+  MANUSCRIPT_SCREENED
+  MANUSCRIPT_DESK_REJECTED
   REVIEWER_ASSIGNED
   REVIEW_INVITATION_ACCEPTED
   REVIEW_INVITATION_DECLINED
   REVIEW_SUBMITTED
+  MANUSCRIPT_DECISION
+  MANUSCRIPT_REVISED
+  MANUSCRIPT_WITHDRAWN
   REVIEWER_CREATED
   MANUSCRIPT_PUBLISHED
 }

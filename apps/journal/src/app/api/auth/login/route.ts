@@ -38,6 +38,8 @@ export async function POST(req: NextRequest) {
     });
 
     if (!user || !user.password) {
+      // Run a dummy compare to prevent timing-based email enumeration
+      await bcrypt.compare(password, "$2b$10$dummyhashXXXXXXXXXXXXXuKGXxlBLQ5GY8oiMVF6W6L4xZBCmrS");
       return NextResponse.json(
         { error: "Invalid credentials" },
         { status: 401 },
