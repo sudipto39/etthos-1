@@ -237,7 +237,10 @@ export default function GuidelinesPage() {
                       Download our template to format your submission.
                     </p>
                     <Button asChild variant="outline" size="sm" className="w-full text-xs h-8">
-                      <a href="/EJHBAP_Manuscript_Template.docx" download>
+                      <a
+                        href="/EJHBAP_Manuscript_Template.docx"
+                        download="EJHBAP_Manuscript_Template.docx"
+                      >
                         Download Template
                       </a>
                     </Button>

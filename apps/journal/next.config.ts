@@ -39,6 +39,24 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/EJHBAP_Manuscript_Template.docx",
+        headers: [
+          {
+            key: "Content-Disposition",
+            value: 'attachment; filename="EJHBAP_Manuscript_Template.docx"',
+          },
+          {
+            key: "Content-Type",
+            value:
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, must-revalidate",
+          },
+        ],
+      },
     ];
   },
 };
