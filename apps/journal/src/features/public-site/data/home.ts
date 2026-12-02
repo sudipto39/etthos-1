@@ -4,7 +4,7 @@ export const homeContent: HomeContent = {
   eyebrow: "Peer-Reviewed · Open Access · Quarterly",
   heroDescription:
     "Peer-reviewed, open access research on psychology, health, and human behavior, and the fields that shape them.",
-  heroNotice: "Now accepting submissions for our upcoming issue.",
+  heroNotice: "Check recent Volume",
   profileCards: [
     {
       title: "For Authors",

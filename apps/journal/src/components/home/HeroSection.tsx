@@ -2,10 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, BookOpen, Brain, Globe, Shield } from "lucide-react";
 import { HERO_CONFIG } from "@/features/public-site/static-config";
-import {
-  getHomeContent,
-  getLatestPublishedIssue,
-} from "@/features/public-site/queries";
+import { getHomeContent } from "@/features/public-site/queries";
 
 const iconMap = {
   "book-open": BookOpen,
@@ -15,17 +12,10 @@ const iconMap = {
 } as const;
 
 export async function HeroSection() {
-  const [{ content }, latestIssue] = await Promise.all([
-    getHomeContent(),
-    getLatestPublishedIssue(),
-  ]);
+  const { content } = await getHomeContent();
 
   const heroTitleLineOne = HERO_CONFIG.titleLineOne;
   const heroTitleLineTwo = HERO_CONFIG.titleLineTwo;
-
-  const heroNotice = latestIssue
-    ? `${content.heroNotice} — Volume ${latestIssue.volume}, Issue ${latestIssue.issue}`
-    : content.heroNotice;
 
   return (
     <section className="relative overflow-hidden border-b border-border bg-[#132238] py-20 text-[#f7f3ec] md:py-32">
@@ -50,13 +40,21 @@ export async function HeroSection() {
       </div>
 
       <div className="container relative z-10 mx-auto px-4 text-center">
-        <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/14 bg-white/10 px-4 py-1.5 text-sm font-medium text-[#f7f3ec]/88 animate-fade-in-up backdrop-blur-sm">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[hsl(var(--highlight))] opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(var(--highlight))]"></span>
-          </span>
-          {heroNotice}
-        </div>
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="mb-8 h-auto rounded-full border border-white/14 bg-white/10 px-4 py-1.5 text-sm font-medium text-[#f7f3ec]/88 hover:border-white/28 hover:bg-white/16 hover:text-white animate-fade-in-up backdrop-blur-sm"
+        >
+          <Link href="/issues" className="inline-flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+            </span>
+            {content.heroNotice}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </Button>
 
         <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.34em] text-[#f7f3ec]/62 animate-fade-in-up delay-100">
           {content.eyebrow}

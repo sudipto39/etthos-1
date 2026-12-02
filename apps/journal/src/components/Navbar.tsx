@@ -127,7 +127,7 @@ export function Navbar() {
             </a>
           </span>
           <span className="hidden sm:inline text-muted-foreground">
-            ISSN: XXXX-XXXX (Online) | Open Access
+            ISSN: Pending.... (Online) | Open Access
           </span>
         </div>
       </div>
