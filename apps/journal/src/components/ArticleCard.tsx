@@ -22,7 +22,13 @@ export function ArticleCard({ article }: { article: PublicArticle }) {
       </div>
 
       <h3 className="journal-title mb-4 text-[1.9rem] leading-[1.16] transition-colors group-hover:text-secondary line-clamp-3">
-        <Link href={`/articles/${article.slug}`}>{article.title}</Link>
+        <Link
+          href={`/articles/${article.slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {article.title}
+        </Link>
       </h3>
 
       <div className="mb-4 flex flex-wrap items-center gap-x-1 text-[15px] text-[hsl(var(--ink-soft))]">
@@ -66,7 +72,11 @@ export function ArticleCard({ article }: { article: PublicArticle }) {
             size="sm"
             className="h-8 gap-1 rounded-full border-border bg-background/80 text-xs"
           >
-            <Link href={`/articles/${article.slug}`}>
+            <Link
+              href={`/articles/${article.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <FileText className="h-3.5 w-3.5" />
               Read
             </Link>
