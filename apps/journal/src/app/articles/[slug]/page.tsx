@@ -20,6 +20,7 @@ import {
   User,
   BookOpen,
   FileText,
+  Mail,
 } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -69,6 +70,48 @@ export async function generateMetadata({
         : {}),
     },
   };
+}
+
+function formatAuthorAffiliation(affiliation: string, country: string) {
+  if (!country) return affiliation;
+  if (affiliation.toLowerCase().endsWith(country.toLowerCase())) {
+    return affiliation;
+  }
+  return `${affiliation}, ${country}`;
+}
+
+function CorrespondingBadge({
+  email,
+  articleTitle,
+  compact = false,
+}: {
+  email?: string | null;
+  articleTitle: string;
+  compact?: boolean;
+}) {
+  const className = compact
+    ? "inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[hsl(var(--highlight)/0.35)] bg-[hsl(var(--highlight)/0.1)] px-2 py-0.5 text-[11px] font-medium text-[hsl(var(--highlight))]"
+    : "ml-2 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[hsl(var(--highlight)/0.35)] bg-[hsl(var(--highlight)/0.1)] px-2.5 py-0.5 align-middle text-xs font-medium text-[hsl(var(--highlight))]";
+
+  if (email) {
+    return (
+      <a
+        href={`mailto:${email}?subject=${encodeURIComponent(articleTitle)}`}
+        title={`Email corresponding author (${email})`}
+        className={`${className} transition-colors hover:bg-[hsl(var(--highlight)/0.2)]`}
+      >
+        <Mail className="h-3 w-3 shrink-0" />
+        Corresponding
+      </a>
+    );
+  }
+
+  return (
+    <span className={className}>
+      <Mail className="h-3 w-3 shrink-0" />
+      Corresponding
+    </span>
+  );
 }
 
 function ArticleJsonLd({
@@ -155,6 +198,9 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   const chicagoStr = generateCitation("CHICAGO", article, journalInfo);
   const articleUrl = `${journalInfo.websiteUrl}/articles/${article.slug}`;
   const shareHref = `mailto:?subject=${encodeURIComponent(article.title)}&body=${encodeURIComponent(articleUrl)}`;
+  const pdfFilename = article.pdfUrl
+    ? article.pdfUrl.split("?")[0]?.split("/").pop() || `${article.slug}.pdf`
+    : `${article.slug}.pdf`;
 
   return (
     <>
@@ -181,24 +227,27 @@ export default async function ArticleDetailPage({ params }: PageProps) {
               {article.title}
             </h1>
 
-            <div className="mb-7 space-y-2">
+            <div className="mb-7 space-y-2.5">
               {article.authors.map((author, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center gap-2 text-[15px] text-primary-foreground/82"
+                  className="flex items-start gap-2 text-[15px] leading-relaxed text-primary-foreground/82"
                 >
-                  <User className="h-3.5 w-3.5" />
-                  <span className="font-medium text-primary-foreground">
-                    {author.name}
-                  </span>
-                  <span className="text-primary-foreground/60">
-                    — {author.affiliation}, {author.country}
-                  </span>
-                  {author.isCorresponding && (
-                    <span className="ml-1 text-[hsl(var(--highlight))] text-xs">
-                      ✉ Corresponding
+                  <User className="mt-1 h-3.5 w-3.5 shrink-0" />
+                  <p className="min-w-0 flex-1">
+                    <span className="font-medium text-primary-foreground">
+                      {author.name}
+                    </span>{" "}
+                    <span className="text-primary-foreground/60">
+                      — {formatAuthorAffiliation(author.affiliation, author.country)}
                     </span>
-                  )}
+                    {author.isCorresponding && (
+                      <CorrespondingBadge
+                        email={author.correspondingEmail}
+                        articleTitle={article.title}
+                      />
+                    )}
+                  </p>
                 </div>
               ))}
             </div>
@@ -214,18 +263,29 @@ export default async function ArticleDetailPage({ params }: PageProps) {
 
             <div className="flex flex-wrap gap-3">
               {article.pdfUrl ? (
-                <Button
-                  asChild
-                  className="gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground"
-                >
-                  <a
-                    href={article.pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                <>
+                  <Button
+                    asChild
+                    className="gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground"
                   >
-                    <Download className="h-4 w-4" /> Download PDF
-                  </a>
-                </Button>
+                    <a
+                      href={article.pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <BookOpen className="h-4 w-4" /> Read Full Article
+                    </a>
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="gap-2 border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-white/10"
+                  >
+                    <a href={article.pdfUrl} download={pdfFilename}>
+                      <Download className="h-4 w-4" /> Download PDF
+                    </a>
+                  </Button>
+                </>
               ) : (
                 <Button
                   disabled
@@ -300,18 +360,25 @@ export default async function ArticleDetailPage({ params }: PageProps) {
                   : "A downloadable PDF has not been attached to this article yet."}
               </p>
               {article.pdfUrl ? (
-                <Button
-                  asChild
-                  className="gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground"
-                >
-                  <a
-                    href={article.pdfUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Button
+                    asChild
+                    className="gap-2 bg-secondary hover:bg-secondary/90 text-secondary-foreground"
                   >
-                    <Download className="h-4 w-4" /> Download PDF
-                  </a>
-                </Button>
+                    <a
+                      href={article.pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <BookOpen className="h-4 w-4" /> Read Full Article
+                    </a>
+                  </Button>
+                  <Button asChild variant="outline" className="gap-2">
+                    <a href={article.pdfUrl} download={pdfFilename}>
+                      <Download className="h-4 w-4" /> Download PDF
+                    </a>
+                  </Button>
+                </div>
               ) : (
                 <Button
                   disabled
@@ -438,11 +505,20 @@ export default async function ArticleDetailPage({ params }: PageProps) {
                 <ul className="space-y-3">
                   {article.authors.map((a, idx) => (
                     <li key={idx} className="text-sm">
-                      <span className="font-medium text-foreground block">
-                        {a.name}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {a.affiliation}, {a.country}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-medium text-foreground">
+                          {a.name}
+                        </span>
+                        {a.isCorresponding && (
+                          <CorrespondingBadge
+                            email={a.correspondingEmail}
+                            articleTitle={article.title}
+                            compact
+                          />
+                        )}
+                      </div>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                        {formatAuthorAffiliation(a.affiliation, a.country)}
                       </span>
                     </li>
                   ))}

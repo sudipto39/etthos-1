@@ -158,6 +158,12 @@ export function mapArticle(article: ArticleRecord) {
           "Independent Scholar",
         country: primaryAffiliation?.country || "",
         isCorresponding: entry.isCorresponding,
+        correspondingEmail: entry.isCorresponding
+          ? entry.correspondingEmail ||
+            (!entry.author.email.endsWith("@authors.etthosjournal.com")
+              ? entry.author.email
+              : null)
+          : null,
       };
     }),
     abstract: article.abstract,
