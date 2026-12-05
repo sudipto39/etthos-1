@@ -40,6 +40,20 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/publications/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; object-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'",
+          },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, must-revalidate",
+          },
+        ],
+      },
+      {
         source: "/EJHBAP_Manuscript_Template.docx",
         headers: [
           {

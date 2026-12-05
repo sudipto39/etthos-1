@@ -133,7 +133,7 @@ export async function getPublishedArticles(limit?: number) {
         const articles = await prisma.article.findMany({
           where: { published: true },
           include: articleInclude,
-          orderBy: [{ publishedDate: "desc" }, { createdAt: "desc" }],
+          orderBy: [{ publishedDate: "desc" }, { pageStart: "asc" }, { createdAt: "desc" }],
           ...(take ? { take } : {}),
         });
 
@@ -166,7 +166,7 @@ export async function getPublishedArticlesPage(
           prisma.article.findMany({
             where: { published: true },
             include: articleInclude,
-            orderBy: [{ publishedDate: "desc" }, { createdAt: "desc" }],
+            orderBy: [{ publishedDate: "desc" }, { pageStart: "asc" }, { createdAt: "desc" }],
             skip,
             take,
           }),
