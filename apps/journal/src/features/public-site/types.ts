@@ -115,6 +115,7 @@ export type PublicArticle = {
     affiliation: string;
     country: string;
     isCorresponding?: boolean;
+    correspondingEmail?: string | null;
   }[];
   abstract: string;
   keywords: string[];
