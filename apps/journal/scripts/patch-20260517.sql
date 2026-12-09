@@ -4,7 +4,7 @@ BEGIN;
 UPDATE journals
 SET
   publisher            = 'Etthos Institute of Behavioral Research and Training Pvt Ltd',
-  "subjectArea"        = 'Interdisciplinary',
+  "subjectArea"        = 'Psychology',
   "subjectKeywords"    = ARRAY[
     'Clinical Psychology',
     'Positive Psychology',
@@ -44,6 +44,6 @@ UPDATE editorial_board SET "displayOrder" = 11 WHERE id = 'board-ravinder-kumar'
 UPDATE editorial_board SET "displayOrder" = 12 WHERE id = 'board-neha-mishra';
 UPDATE editorial_board SET "displayOrder" = 13 WHERE id = 'board-alka-pandey';
 UPDATE editorial_board SET "displayOrder" = 14 WHERE id = 'board-akshay-ohlan';
-UPDATE editorial_board SET "displayOrder" = 2  WHERE id = 'board-ashwarya-raj-laxmi';
+UPDATE editorial_board SET "isActive" = false WHERE id = 'board-ashwarya-raj-laxmi';
 
 COMMIT;

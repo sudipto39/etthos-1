@@ -26,7 +26,7 @@ async function main() {
         "Etthos Institute of Behavioral Research and Training Pvt. Ltd.",
       contactEmail: "support@etthos.com",
       infoEmail: "support@etthos.com",
-      subjectArea: "Interdisciplinary",
+      subjectArea: "Psychology",
       subjectKeywords: [
         "Dietetics & Applied Nutrition",
         "Environment",

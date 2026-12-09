@@ -17,7 +17,7 @@ export const JOURNAL_INFO_DEFAULTS: JournalInfo = {
   contactEmail: "support@etthos.com",
   infoEmail: "support@etthos.com",
   phone: null,
-  subjectArea: "Interdisciplinary",
+  subjectArea: "Psychology",
   subjectAreas: [
     "Clinical Psychology",
     "Positive Psychology",
@@ -49,9 +49,12 @@ export const JOURNAL_INFO_DEFAULTS: JournalInfo = {
   establishedYear: null,
   registeredOffice: {
     label: "Registered Office",
-    address: "Patna & New Delhi, India",
+    address: "A/107, Sardar Patel Nagar, Mahuli, Patna, Bihar, 804453, India",
   },
-  corporateOffice: null,
+  corporateOffice: {
+    label: "Corporate Office",
+    address: "D - Mohan Garden, Dwarka Mor, Uttam Nagar, New Delhi, 110059, India",
+  },
 };
 
 export const EDITORIAL_IMAGE_OVERRIDES: Record<string, string> = {
