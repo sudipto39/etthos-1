@@ -327,7 +327,10 @@ export const getEditorialBoardMembers = unstable_cache(
   async () => {
     try {
       const members = await prisma.editorialBoardMember.findMany({
-        where: { isActive: true },
+        where: {
+          isActive: true,
+          id: { not: "board-ashwarya-raj-laxmi" },
+        },
         include: {
           affiliation: {
             select: {
@@ -352,7 +355,10 @@ export async function getAuthorProfileBySlug(slug: string) {
   return unstable_cache(
     async () => {
       const members = await prisma.editorialBoardMember.findMany({
-        where: { isActive: true },
+        where: {
+          isActive: true,
+          id: { not: "board-ashwarya-raj-laxmi" },
+        },
         include: {
           affiliation: {
             select: {

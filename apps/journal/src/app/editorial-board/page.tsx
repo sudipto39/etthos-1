@@ -57,11 +57,7 @@ export default async function EditorialBoardPage() {
                           alt={member.name}
                           width={176}
                           height={176}
-                          className={`h-48 w-48 rounded-2xl border border-border shadow-sm transition-all duration-300 hover:opacity-80 ${
-                            member.id === "board-ashwarya-raj-laxmi"
-                              ? "object-cover object-top scale-110"
-                              : "object-contain bg-[hsl(var(--highlight)/0.05)] p-2"
-                          }`}
+                          className="h-48 w-48 rounded-2xl border border-border object-contain bg-[hsl(var(--highlight)/0.05)] p-2 shadow-sm transition-all duration-300 hover:opacity-80"
                         />
                       ) : (
                         <div className="flex h-48 w-48 items-center justify-center rounded-2xl bg-[hsl(var(--highlight)/0.12)] text-4xl font-serif font-bold text-[hsl(var(--highlight))] hover:bg-[hsl(var(--highlight)/0.18)] transition-colors">
@@ -102,13 +98,15 @@ export default async function EditorialBoardPage() {
 
                     {/* Contact */}
                     <div className="flex flex-wrap gap-4 text-xs text-muted-foreground mb-4">
-                      <a
-                        href={`mailto:${member.email}`}
-                        className="inline-flex items-center gap-1 hover:text-secondary transition-colors"
-                      >
-                        <Mail className="h-3.5 w-3.5" />
-                        {member.email}
-                      </a>
+                      {member.email && (
+                        <a
+                          href={`mailto:${member.email}`}
+                          className="inline-flex items-center gap-1 hover:text-secondary transition-colors"
+                        >
+                          <Mail className="h-3.5 w-3.5" />
+                          {member.email}
+                        </a>
+                      )}
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="h-3.5 w-3.5" />
                         {member.country}

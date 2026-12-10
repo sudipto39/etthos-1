@@ -39,7 +39,7 @@ export const homeContent: HomeContent = {
       eyebrow: "Open Access",
       title: "Open & Discoverable",
       description:
-        "Every accepted article receives a Crossref DOI and is published under a CC BY 4.0 open access license, freely readable, citable, and reusable worldwide from day one, with no paywall or subscription barrier.",
+        "Every accepted article will receive a Crossref DOI post ISSN assigning and is published under a CC BY 4.0 open access license, freely readable, citable, and reusable worldwide from day one, with no paywall or subscription barrier.",
       icon: "globe",
     },
     {

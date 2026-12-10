@@ -70,7 +70,8 @@ const AUTHORS = {
   vishalAnand: {
     firstName: "Vishal",
     lastName: "Anand",
-    email: "anandvishal142@gmail.com",
+    email: "vishal.anand@authors.etthosjournal.com",
+    legacyEmails: ["anandvishal142@gmail.com"],
     orcid: "0009-0008-8400-4944",
     affiliation: {
       institution: "Amity University Gurugram",
@@ -97,7 +98,8 @@ const AUTHORS = {
   garimaRanga: {
     firstName: "Garima",
     lastName: "Ranga",
-    email: "garimaranga02@gmail.com",
+    email: "garima.ranga@authors.etthosjournal.com",
+    legacyEmails: ["garimaranga02@gmail.com"],
     orcid: "0009-0004-7349-3069",
     affiliation: {
       institution:
@@ -126,7 +128,8 @@ const AUTHORS = {
     firstName: "Alka",
     lastName: "Pandey",
     title: "Dr.",
-    email: "alka.tripathi86@gmail.com",
+    email: "alka.pandey@galgotiasuniversity.edu.in",
+    legacyEmails: ["alka.tripathi86@gmail.com"],
     orcid: "0009-0007-6194-9470",
     affiliation: {
       institution: "Galgotias University",
@@ -154,7 +157,8 @@ const AUTHORS = {
   bhuvneshSharma: {
     firstName: "Bhuvnesh",
     lastName: "Sharma",
-    email: "bhuvnesh7098@gmail.com",
+    email: "bhuvnesh.sharma@authors.etthosjournal.com",
+    legacyEmails: ["bhuvnesh7098@gmail.com"],
     orcid: "0009-0002-0295-6041",
     affiliation: {
       institution: "Chandigarh University",
@@ -168,7 +172,8 @@ const AUTHORS = {
   shimiyaNesrin: {
     firstName: "Shimiya",
     lastName: "Nesrin",
-    email: "shimiyanesrin@gmail.com",
+    email: "shimiya.nesrin@authors.etthosjournal.com",
+    legacyEmails: ["shimiyanesrin@gmail.com"],
     affiliation: {
       institution: "Lovely Professional University",
       department: null,
@@ -321,7 +326,6 @@ const ARTICLES = [
       {
         key: "garimaRanga",
         isCorresponding: true,
-        correspondingEmail: "garimaranga02@gmail.com",
         affiliationAtPublication:
           "Lecturer and Clinical Psychologist, Department of Clinical Psychology, Institute of Human Behaviour and Allied Sciences (IHBAS), Delhi, India",
       },
@@ -364,7 +368,7 @@ const ARTICLES = [
       {
         key: "alkaPandey",
         isCorresponding: true,
-        correspondingEmail: "alka.tripathi86@gmail.com",
+        correspondingEmail: "alka.pandey@galgotiasuniversity.edu.in",
         affiliationAtPublication:
           "Associate Professor, School of Liberal Education, Galgotias University, Greater Noida, Uttar Pradesh, India",
       },
@@ -408,7 +412,6 @@ const ARTICLES = [
       {
         key: "bhuvneshSharma",
         isCorresponding: true,
-        correspondingEmail: "bhuvnesh7098@gmail.com",
         affiliationAtPublication:
           "Postgraduate Student, Department of Psychology, Chandigarh University, Mohali, Punjab, India",
       },
@@ -450,7 +453,6 @@ const ARTICLES = [
       {
         key: "shimiyaNesrin",
         isCorresponding: true,
-        correspondingEmail: "shimiyanesrin@gmail.com",
         affiliationAtPublication:
           "Postgraduate Student (MA Applied Clinical Psychology), Lovely Professional University, Punjab, India",
       },
@@ -490,7 +492,6 @@ const ARTICLES = [
       {
         key: "vishalAnand",
         isCorresponding: true,
-        correspondingEmail: "anandvishal142@gmail.com",
         affiliationAtPublication:
           "PhD Scholar, Amity Institute of Behavioural and Allied Sciences (AIBAS), Amity University Gurugram, Haryana, India",
       },
@@ -538,7 +539,6 @@ const ARTICLES = [
       {
         key: "garimaRanga",
         isCorresponding: true,
-        correspondingEmail: "garimaranga02@gmail.com",
         affiliationAtPublication:
           "Lecturer and Clinical Psychologist, Department of Clinical Psychology, Institute of Human Behaviour and Allied Sciences (IHBAS), Delhi, India",
       },
@@ -583,7 +583,7 @@ const ARTICLES = [
       {
         key: "alkaPandey",
         isCorresponding: true,
-        correspondingEmail: "alka.tripathi86@gmail.com",
+        correspondingEmail: "alka.pandey@galgotiasuniversity.edu.in",
         affiliationAtPublication:
           "Associate Professor, School of Liberal Education, Galgotias University, Greater Noida, Uttar Pradesh, India",
       },
@@ -670,7 +670,6 @@ const ARTICLES = [
       {
         key: "garimaRanga",
         isCorresponding: true,
-        correspondingEmail: "garimaranga02@gmail.com",
         affiliationAtPublication:
           "Lecturer and Clinical Psychologist, Department of Clinical Psychology, Institute of Human Behaviour and Allied Sciences (IHBAS), Delhi, India",
       },
@@ -679,44 +678,6 @@ const ARTICLES = [
         isCorresponding: false,
         affiliationAtPublication:
           "PhD Scholar, Amity Institute of Behavioural and Allied Sciences (AIBAS), Amity University Gurugram, Haryana, India",
-      },
-    ],
-  },
-  {
-    serial: 11,
-    slug: "ejhbap-volume-1-issue-1-december-2026-complete-volume",
-    title:
-      "Volume 1, Issue 1 (Complete Volume) — December 2026",
-    type: "EDITORIAL",
-    pageStart: 121,
-    pageEnd: null,
-    submittedDate: null,
-    acceptedDate: null,
-    publishedDate: "2026-12-01T12:00:00Z",
-    pdfFile: "11-ejhbap-vol-1-issue-1-december-2026-complete-volume.pdf",
-    keywords: [
-      "Volume 1 Issue 1",
-      "Inaugural Issue",
-      "Complete Volume",
-      "December 2026",
-      "EJHBAP",
-    ],
-    abstract:
-      "Complete compiled volume of the Inaugural Issue (Volume 1, Issue 1, December 2026) of the Etthos Journal of Health, Behavior and Applied Psychology (EJHBAP), including front matter, Editorial, ten double-blind peer-reviewed original research articles, systematic reviews, and a psychodiagnostic case report (pages 1–120), together with Guidelines for the Contributors (pages 121–122).",
-    fundingInfo: null,
-    conflictOfInterest: null,
-    ethicsApproval: null,
-    dataAvailability:
-      "Published open access under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.",
-    acknowledgments:
-      "Published by Etthos Institute of Behavioral Research and Training Pvt. Ltd., Patna, Bihar, India.",
-    authors: [
-      {
-        key: "priyanka",
-        isCorresponding: true,
-        correspondingEmail: "support@etthos.com",
-        affiliationAtPublication:
-          "Editor-in-Chief, Etthos Journal of Health, Behavior and Applied Psychology",
       },
     ],
   },
@@ -746,10 +707,12 @@ async function upsertAffiliation(data) {
 async function upsertAuthors() {
   const authorIds = {};
   for (const [key, spec] of Object.entries(AUTHORS)) {
+    const emailCandidates = [spec.email, ...(spec.legacyEmails ?? [])];
+    const orConditions = emailCandidates.map((email) => ({ email }));
+    if (spec.orcid) orConditions.unshift({ orcid: spec.orcid });
+
     const existing = await prisma.author.findFirst({
-      where: spec.orcid
-        ? { OR: [{ orcid: spec.orcid }, { email: spec.email }] }
-        : { email: spec.email },
+      where: { OR: orConditions },
     });
 
     const author = existing
@@ -800,6 +763,45 @@ async function upsertAuthors() {
   return authorIds;
 }
 
+async function syncJournalAndBoard(journalId) {
+  await prisma.journal.update({
+    where: { id: journalId },
+    data: {
+      subjectArea: "Psychology",
+      publisherAddress: "A/107, Sardar Patel Nagar, Mahuli",
+      publisherCity: "Patna",
+      publisherState: "Bihar",
+      publisherCountry: "India",
+      publisherZip: "804453",
+      registeredOfficeLabel: "Registered Office",
+      corporateOfficeLabel: "Corporate Office",
+      corporateOfficeAddress:
+        "D - Mohan Garden, Dwarka Mor, Uttam Nagar, New Delhi, 110059, India",
+    },
+  });
+
+  await prisma.editorialBoardMember.updateMany({
+    where: { id: "board-ashwarya-raj-laxmi" },
+    data: { isActive: false },
+  });
+
+  await prisma.editorialBoardMember.updateMany({
+    where: { id: "board-priyanka-verma" },
+    data: { email: "pverma1@ggn.amity.edu" },
+  });
+
+  await prisma.editorialBoardMember.updateMany({
+    where: { id: "board-luxita-sharma" },
+    data: {
+      title: "Prof. (Dr.)",
+      designation:
+        "Professor & Officiating Director, Amity Medical School; Head, Department of Dietetics and Applied Nutrition",
+      biography:
+        "Prof. (Dr.) Luxita Sharma is a Professor & Officiating Director of Amity Medical School and Head of the Department of Dietetics and Applied Nutrition at Amity University Haryana. She is one of India's most prolific scholars in nutritional sciences with over two decades of experience. She has authored 18 books published by Wiley, CRC Press, and Springer, contributed over 118 research papers, and holds 10 patents. Her h-index of 9 reflects the sustained reach of her scholarly contributions.",
+    },
+  });
+}
+
 async function ensureIssue() {
   let journal = await prisma.journal.findFirst();
   if (!journal) {
@@ -810,11 +812,16 @@ async function ensureIssue() {
         shortName: "EJHBAP",
         publisher:
           "Etthos Institute of Behavioral Research and Training Pvt. Ltd.",
-        publisherAddress: "A/108, Sardar Patel Nagar, Mahuli",
+        publisherAddress: "A/107, Sardar Patel Nagar, Mahuli",
         publisherCity: "Patna",
         publisherState: "Bihar",
         publisherCountry: "India",
         publisherZip: "804453",
+        registeredOfficeLabel: "Registered Office",
+        corporateOfficeLabel: "Corporate Office",
+        corporateOfficeAddress:
+          "D - Mohan Garden, Dwarka Mor, Uttam Nagar, New Delhi, 110059, India",
+        subjectArea: "Psychology",
         contactEmail: "support@etthos.com",
         infoEmail: "info@etthos.com",
         contactPhone: "+91 72610 28965",
@@ -823,6 +830,8 @@ async function ensureIssue() {
         establishedYear: 2026,
       },
     });
+  } else {
+    await syncJournalAndBoard(journal.id);
   }
 
   const volume = await prisma.volume.upsert({
@@ -906,6 +915,17 @@ async function main() {
 
   const issue = await ensureIssue();
   const authorIds = await upsertAuthors();
+
+  const removedFullVolume = await prisma.article.deleteMany({
+    where: {
+      slug: "ejhbap-volume-1-issue-1-december-2026-complete-volume",
+    },
+  });
+  if (removedFullVolume.count > 0) {
+    console.log(
+      `Removed ${removedFullVolume.count} complete-volume article entry from issue.`,
+    );
+  }
 
   console.log(
     `Publishing ${ARTICLES.length} entries into Vol. 1, Issue 1 (issueId=${issue.id})...`,
@@ -1001,7 +1021,7 @@ async function main() {
     );
   }
 
-  console.log("Done. All 10 articles + complete volume published serially.");
+  console.log("Done. All 10 articles published serially and journal/board metadata synced.");
 }
 
 main()

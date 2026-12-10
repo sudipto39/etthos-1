@@ -1,4 +1,6 @@
 import { PageHeader } from "@/components/PageHeader";
+import { getJournalInfo } from "@/features/public-site/queries";
+import { JOURNAL_INFO_DEFAULTS } from "@/features/public-site/static-config";
 import { MapPin, Mail, Globe, Shield, Scale, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -16,15 +18,24 @@ export const metadata: Metadata = {
 };
 
 export default async function PublisherPage() {
+  const journalInfo = await getJournalInfo();
+  const registeredAddress =
+    journalInfo.registeredOffice.address ||
+    JOURNAL_INFO_DEFAULTS.registeredOffice.address;
+  const corporateAddress =
+    journalInfo.corporateOffice?.address ||
+    JOURNAL_INFO_DEFAULTS.corporateOffice?.address ||
+    "D - Mohan Garden, Dwarka Mor, Uttam Nagar, New Delhi, 110059, India";
+
   const journalDetails = [
     { label: "Journal Title", value: "Etthos Journal of Health, Behavior and Applied Psychology (EJHBAP)" },
-    { label: "ISSN (Online)", value: "Pending" },
-    { label: "Frequency", value: "Quarterly" },
-    { label: "Language", value: "English" },
-    { label: "Subject Area", value: "Interdisciplinary" },
-    { label: "Access Model", value: "Open Access" },
-    { label: "License", value: "CC BY 4.0" },
-    { label: "Website", value: "https://etthosjournal.com" },
+    { label: "ISSN (Online)", value: journalInfo.issn || "Pending" },
+    { label: "Frequency", value: journalInfo.frequency },
+    { label: "Language", value: journalInfo.language },
+    { label: "Subject Area", value: "Psychology" },
+    { label: "Access Model", value: journalInfo.accessPolicy },
+    { label: "License", value: journalInfo.license },
+    { label: "Website", value: journalInfo.websiteUrl },
   ];
 
   return (
@@ -67,7 +78,7 @@ export default async function PublisherPage() {
               </div>
               <div className="text-foreground leading-relaxed text-sm font-medium space-y-1">
                 <p>Etthos Institute of Behavioral Research and Training Pvt. Ltd.</p>
-                <p className="text-muted-foreground font-normal">Patna, Bihar, India</p>
+                <p className="text-muted-foreground font-normal">{registeredAddress}</p>
               </div>
             </div>
 
@@ -81,7 +92,7 @@ export default async function PublisherPage() {
               </div>
               <div className="text-foreground leading-relaxed text-sm font-medium space-y-1">
                 <p>Etthos Institute of Behavioral Research and Training Pvt. Ltd.</p>
-                <p className="text-muted-foreground font-normal">New Delhi, India</p>
+                <p className="text-muted-foreground font-normal">{corporateAddress}</p>
               </div>
             </div>
           </section>

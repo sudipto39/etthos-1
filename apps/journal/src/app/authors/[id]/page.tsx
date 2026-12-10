@@ -83,12 +83,14 @@ export default async function AuthorProfilePage({ params }: PageProps) {
                 {member.institution}, {member.country}
               </p>
               <div className="flex flex-wrap gap-4 mt-4 text-xs text-primary-foreground/60">
-                <a
-                  href={`mailto:${member.email}`}
-                  className="inline-flex items-center gap-1 hover:text-primary-foreground transition-colors"
-                >
-                  <Mail className="h-3.5 w-3.5" /> {member.email}
-                </a>
+                {member.email && (
+                  <a
+                    href={`mailto:${member.email}`}
+                    className="inline-flex items-center gap-1 hover:text-primary-foreground transition-colors"
+                  >
+                    <Mail className="h-3.5 w-3.5" /> {member.email}
+                  </a>
+                )}
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5" /> {member.country}
                 </span>

@@ -19,7 +19,7 @@ SET
   "contactPhone" = '+91 72610 28965',
   "websiteUrl" = 'https://etthosjournal.com',
   "mainWebsiteUrl" = 'https://etthos.com',
-  "subjectArea" = 'Interdisciplinary',
+  "subjectArea" = 'Psychology',
   "subjectKeywords" = ARRAY[
     'Clinical Psychology',
     'Positive Psychology',
@@ -88,7 +88,7 @@ INSERT INTO editorial_board (
 VALUES
 (
   'board-priyanka-verma',
-  'Priyanka', 'Verma', 'Dr.', 'dr.priyankapsychology@gmail.com, pverma1@ggn.amity.edu', 'EDITOR_IN_CHIEF', 'Editor-in-Chief',
+  'Priyanka', 'Verma', 'Dr.', 'pverma1@ggn.amity.edu', 'EDITOR_IN_CHIEF', 'Editor-in-Chief',
   'Head of Institution & Associate Professor',
   'Amity Institute of Behavioural and Allied Sciences (AIBAS)',
   (SELECT id FROM affiliations WHERE institution = 'Amity University Haryana' AND department = 'Amity Institute of Behavioural and Allied Sciences (AIBAS)' AND city = 'Gurugram' AND country = 'India'),
@@ -133,11 +133,11 @@ VALUES
 (
   'board-luxita-sharma',
   'Luxita', 'Sharma', 'Prof. (Dr.)', 'lsharma@ggn.amity.edu', 'EDITORIAL_BOARD_MEMBER', 'Editorial Board Member',
-  'Associate Professor & Officiating Director, Amity Medical School; Head, Department of Dietetics and Applied Nutrition',
+  'Professor & Officiating Director, Amity Medical School; Head, Department of Dietetics and Applied Nutrition',
   'Department of Dietetics and Applied Nutrition',
   (SELECT id FROM affiliations WHERE institution = 'Amity University Haryana' AND department = 'Department of Dietetics and Applied Nutrition' AND city = 'Gurugram' AND country = 'India'),
   'India', NULL,
-  'Dr. Luxita Sharma is one of India''s most prolific scholars in nutritional sciences with over two decades of experience. She has authored 18 books published by Wiley, CRC Press, and Springer, contributed over 118 research papers, and holds 10 patents. Her h-index of 9 reflects the sustained reach of her scholarly contributions.',
+  'Prof. (Dr.) Luxita Sharma is a Professor & Officiating Director of Amity Medical School and Head of the Department of Dietetics and Applied Nutrition at Amity University Haryana. She is one of India''s most prolific scholars in nutritional sciences with over two decades of experience. She has authored 18 books published by Wiley, CRC Press, and Springer, contributed over 118 research papers, and holds 10 patents. Her h-index of 9 reflects the sustained reach of her scholarly contributions.',
   ARRAY['Clinical Nutrition','Functional Foods','Food Product Development','Obesity & Metabolic Health','Psycho-Nutrition']::text[],
   '/editorial-board/dr_luxita.jpeg', NULL, 5, true, NOW(), NOW(), NOW()
 ),
@@ -238,7 +238,7 @@ VALUES
   'India', NULL,
   'Dr. Ashwarya Raj Laxmi is a qualified Ayurvedic physician and clinical researcher specialising in Prasuti Tantra evum Stree Roga (Obstetrics & Gynaecology). Her practice integrates classical Shastraic knowledge with contemporary clinical protocols for women''s healthcare.',
   ARRAY['Ayurvedic Medicine','Women''s Health','Clinical Obstetrics','Integrative Healthcare','Nutritional Counselling']::text[],
-  '/editorial-board/dr_aishwarya.jpeg', NULL, 2, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr_aishwarya.jpeg', NULL, 2, false, NOW(), NOW(), NOW()
 ),
 (
   'board-pragyendu',

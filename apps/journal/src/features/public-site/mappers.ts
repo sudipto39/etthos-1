@@ -135,6 +135,19 @@ function formatAddress(parts: Array<string | null | undefined>) {
   return parts.filter(Boolean).join(", ");
 }
 
+function sanitizeInstitutionalEmail(email?: string | null) {
+  if (!email) return null;
+  const institutional = email
+    .split(",")
+    .map((part) => part.trim())
+    .filter(
+      (part) =>
+        Boolean(part) &&
+        !/@(?:gmail\.com|authors\.etthosjournal\.com)$/i.test(part),
+    );
+  return institutional.join(", ") || null;
+}
+
 export function mapArticle(article: ArticleRecord) {
   return {
     id: article.id,
@@ -159,10 +172,9 @@ export function mapArticle(article: ArticleRecord) {
         country: primaryAffiliation?.country || "",
         isCorresponding: entry.isCorresponding,
         correspondingEmail: entry.isCorresponding
-          ? entry.correspondingEmail ||
-            (!entry.author.email.endsWith("@authors.etthosjournal.com")
-              ? entry.author.email
-              : null)
+          ? sanitizeInstitutionalEmail(
+              entry.correspondingEmail || entry.author.email,
+            )
           : null,
       };
     }),
@@ -203,7 +215,7 @@ export function mapBoardMember(member: BoardMemberRecord) {
     designation: member.designation,
     department: member.department,
     institution: member.affiliation.institution,
-    email: member.email,
+    email: sanitizeInstitutionalEmail(member.email) || "",
     country: member.country,
     image: member.profileImageUrl || EDITORIAL_IMAGE_OVERRIDES[slug] || null,
     orcid: member.orcid,

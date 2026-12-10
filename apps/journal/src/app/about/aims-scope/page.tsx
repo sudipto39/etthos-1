@@ -172,7 +172,7 @@ export default async function AimsScopePage() {
           {/* Bottom Info Bar */}
           <div className="border-t border-border/60 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
             <span>Contact: <a href="mailto:support@etthos.com" className="hover:text-primary underline">support@etthos.com</a></span>
-            <span>Website: <a href="https://www.etthosjournal.co" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">www.etthosjournal.co</a></span>
+            <span>Website: <a href="https://www.etthosjournal.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline">www.etthosjournal.com</a></span>
           </div>
         </div>
       </div>
