@@ -20,7 +20,10 @@ import {
   getPoliciesContent,
   getPublisherContent,
 } from "./content";
-import { JOURNAL_INFO_DEFAULTS } from "./static-config";
+import {
+  EDITORIAL_BOARD_PRIORITY_ORDER,
+  JOURNAL_INFO_DEFAULTS,
+} from "./static-config";
 
 export {
   getAboutContent,
@@ -51,6 +54,12 @@ const LIST_REVALIDATE_SECONDS = 60 * 5;
 const MAX_PAGE_SIZE = 50;
 const DEFAULT_ARTICLES_PAGE_SIZE = 12;
 const DEFAULT_ISSUES_PAGE_SIZE = 12;
+const FULL_VOLUME_LEGACY_SLUG =
+  "ejhbap-volume-1-issue-1-december-2026-complete-volume";
+const PUBLISHED_ARTICLE_WHERE = {
+  published: true,
+  slug: { not: FULL_VOLUME_LEGACY_SLUG },
+} as const;
 
 type PaginationOptions = {
   page?: number;
@@ -134,7 +143,7 @@ export async function getPublishedArticles(limit?: number) {
     async () => {
       try {
         const articles = await prisma.article.findMany({
-          where: { published: true },
+          where: PUBLISHED_ARTICLE_WHERE,
           include: articleInclude,
           orderBy: [{ publishedDate: "desc" }, { pageStart: "asc" }, { createdAt: "desc" }],
           ...(take ? { take } : {}),
@@ -146,7 +155,7 @@ export async function getPublishedArticles(limit?: number) {
         return [];
       }
     },
-    ["published-articles", `take:${take ?? "all"}`],
+    ["published-articles-v2", `take:${take ?? "all"}`],
     { tags: ["articles"], revalidate: LIST_REVALIDATE_SECONDS },
   )();
 }
@@ -165,9 +174,9 @@ export async function getPublishedArticlesPage(
     async () => {
       try {
         const [total, articles] = await Promise.all([
-          prisma.article.count({ where: { published: true } }),
+          prisma.article.count({ where: PUBLISHED_ARTICLE_WHERE }),
           prisma.article.findMany({
-            where: { published: true },
+            where: PUBLISHED_ARTICLE_WHERE,
             include: articleInclude,
             orderBy: [{ publishedDate: "desc" }, { pageStart: "asc" }, { createdAt: "desc" }],
             skip,
@@ -187,7 +196,7 @@ export async function getPublishedArticlesPage(
         return { items: [], page: 1, pageSize, total: 0, totalPages: 1 };
       }
     },
-    ["published-articles-page", `page:${page}`, `size:${pageSize}`],
+    ["published-articles-page-v2", `page:${page}`, `size:${pageSize}`],
     { tags: ["articles"], revalidate: LIST_REVALIDATE_SECONDS },
   )();
 }
@@ -220,7 +229,7 @@ export async function getPublishedIssues() {
           include: {
             volume: true,
             articles: {
-              where: { published: true },
+              where: PUBLISHED_ARTICLE_WHERE,
               select: { id: true },
             },
           },
@@ -233,7 +242,7 @@ export async function getPublishedIssues() {
         return [];
       }
     },
-    ["published-issues"],
+    ["published-issues-v2"],
     { tags: ["issues"], revalidate: LIST_REVALIDATE_SECONDS },
   )();
 }
@@ -258,7 +267,7 @@ export async function getPublishedIssuesPage(
             include: {
               volume: true,
               articles: {
-                where: { published: true },
+                where: PUBLISHED_ARTICLE_WHERE,
                 select: { id: true },
               },
             },
@@ -280,7 +289,7 @@ export async function getPublishedIssuesPage(
         return { items: [], page: 1, pageSize, total: 0, totalPages: 1 };
       }
     },
-    ["published-issues-page", `page:${page}`, `size:${pageSize}`],
+    ["published-issues-page-v2", `page:${page}`, `size:${pageSize}`],
     { tags: ["issues"], revalidate: LIST_REVALIDATE_SECONDS },
   )();
 }
@@ -307,7 +316,7 @@ export async function getPublishedIssueBySlug(slug: string) {
         include: {
           volume: true,
           articles: {
-            where: { published: true },
+            where: PUBLISHED_ARTICLE_WHERE,
             include: articleInclude,
             orderBy: [{ pageStart: "asc" }, { publishedDate: "desc" }],
           },
@@ -321,7 +330,7 @@ export async function getPublishedIssueBySlug(slug: string) {
         articles: issue.articles.map((article) => mapArticle(article)),
       };
     },
-    ["published-issue-by-slug", slug],
+    ["published-issue-by-slug-v2", slug],
     { tags: ["issues", "articles"], revalidate: LIST_REVALIDATE_SECONDS },
   )();
 }
@@ -344,13 +353,25 @@ export const getEditorialBoardMembers = unstable_cache(
         orderBy: { displayOrder: "asc" },
       });
 
-      return members.map((member) => mapBoardMember(member as BoardMemberRecord));
+      const sorted = [...members].sort((a, b) => {
+        const idxA = EDITORIAL_BOARD_PRIORITY_ORDER.indexOf(a.id);
+        const idxB = EDITORIAL_BOARD_PRIORITY_ORDER.indexOf(b.id);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        const aIsPsych = `${a.department} ${a.designation}`.toLowerCase().includes("psycholog");
+        const bIsPsych = `${b.department} ${b.designation}`.toLowerCase().includes("psycholog");
+        if (aIsPsych !== bIsPsych) return aIsPsych ? -1 : 1;
+        return a.displayOrder - b.displayOrder;
+      });
+
+      return sorted.map((member) => mapBoardMember(member as BoardMemberRecord));
     } catch (err) {
       console.warn("Could not fetch board members, returning empty list:", err);
       return [];
     }
   },
-  ["editorial-board-members-v5"],
+  ["editorial-board-members-v6"],
   { tags: ["editorial-board"], revalidate: STATIC_REVALIDATE_SECONDS },
 );
 

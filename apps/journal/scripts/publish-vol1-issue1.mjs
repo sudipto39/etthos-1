@@ -800,6 +800,29 @@ async function syncJournalAndBoard(journalId) {
         "Prof. (Dr.) Luxita Sharma is a Professor & Officiating Director of Amity Medical School and Head of the Department of Dietetics and Applied Nutrition at Amity University Haryana. She is one of India's most prolific scholars in nutritional sciences with over two decades of experience. She has authored 18 books published by Wiley, CRC Press, and Springer, contributed over 118 research papers, and holds 10 patents. Her h-index of 9 reflects the sustained reach of her scholarly contributions.",
     },
   });
+
+  const boardOrder = [
+    "board-priyanka-verma",
+    "board-vikas-sharma",
+    "board-tanu-kukreja",
+    "board-pragyendu",
+    "board-ravinder-kumar",
+    "board-alka-pandey",
+    "board-akshay-ohlan",
+    "board-pcs-devara",
+    "board-anu-gauba",
+    "board-luxita-sharma",
+    "board-pooja-rana",
+    "board-sanjay-jha",
+    "board-pallavi-beri",
+    "board-neha-mishra",
+  ];
+  for (let i = 0; i < boardOrder.length; i++) {
+    await prisma.editorialBoardMember.updateMany({
+      where: { id: boardOrder[i] },
+      data: { displayOrder: i + 1 },
+    });
+  }
 }
 
 async function ensureIssue() {

@@ -106,7 +106,7 @@ VALUES
   'India', NULL,
   'Dr. Anu Gauba is a distinguished nursing educator and public health advocate with over two decades of experience. She holds the Chancellor''s Gold Medal for Best PhD Thesis from the National Institute of Medical Sciences University, Jaipur, and has authored multiple academic publications including a monograph by Lambert Publications (UK).',
   ARRAY['Nursing Education','Public Health','Community Medicine','Health Training & Policy','Research']::text[],
-  '/editorial-board/dr_annu.jpeg', NULL, 4, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr_annu.jpeg', NULL, 9, true, NOW(), NOW(), NOW()
 ),
 (
   'board-pcs-devara',
@@ -117,7 +117,7 @@ VALUES
   'India', '0000-0002-2852-2017',
   'Prof. Devara is an internationally recognised authority in atmospheric and environmental sciences with over four decades of sustained scientific contribution. A Fellow of the Royal Meteorological Society (UK) and Expert Reviewer for IPCC, he has authored over 585 research papers and supervised 12 doctoral scholars.',
   ARRAY['Atmospheric Science','Remote Sensing','Climate & Weather','Air Pollution Control','Ocean Science']::text[],
-  '/editorial-board/prof-devara.jpeg', NULL, 3, true, NOW(), NOW(), NOW()
+  '/editorial-board/prof-devara.jpeg', NULL, 8, true, NOW(), NOW(), NOW()
 ),
 (
   'board-pallavi-beri',
@@ -128,7 +128,7 @@ VALUES
   'India', NULL,
   'Dr. Pallavi Beri is the Program Chair and Associate Professor in the Dept of Political Science at Galgotias University. She is the Principal Investigator for an ICSSR Project on Women-led Development. With over 11 years of teaching experience, she holds an M.A, M.Phil, and PhD in Political Science from JNU, and a BA from Delhi University. She has multiple publications with reputed Scopus indexed publishers and regularly chairs and presents at international conferences.',
   ARRAY['Political Science', 'Women-led Development']::text[],
-  '/editorial-board/dr_pallavi.jpeg', NULL, 6, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr_pallavi.jpeg', NULL, 13, true, NOW(), NOW(), NOW()
 ),
 (
   'board-luxita-sharma',
@@ -139,7 +139,7 @@ VALUES
   'India', NULL,
   'Prof. (Dr.) Luxita Sharma is a Professor & Officiating Director of Amity Medical School and Head of the Department of Dietetics and Applied Nutrition at Amity University Haryana. She is one of India''s most prolific scholars in nutritional sciences with over two decades of experience. She has authored 18 books published by Wiley, CRC Press, and Springer, contributed over 118 research papers, and holds 10 patents. Her h-index of 9 reflects the sustained reach of her scholarly contributions.',
   ARRAY['Clinical Nutrition','Functional Foods','Food Product Development','Obesity & Metabolic Health','Psycho-Nutrition']::text[],
-  '/editorial-board/dr_luxita.jpeg', NULL, 5, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr_luxita.jpeg', NULL, 10, true, NOW(), NOW(), NOW()
 ),
 (
   'board-tanu-kukreja',
@@ -150,7 +150,7 @@ VALUES
   'India', NULL,
   'Dr. Tanu Kukreja Bhayana is an Associate Professor at Vellore Institute of Technology, Vellore. She has over 13 years of experience in teaching and research. Dr. Kukreja has one patent filed, 18 publications, and has presented 20+ research papers. She is an international affiliate with the APA and a reviewer for Springer''s ''Journal of Autism and Developmental Disorder''. She holds a master''s and doctorate in psychology from GJU, Haryana, an MBA (HR), and is certified in training and management of learning disabled.',
   ARRAY['Mental Health Literacy', 'Emotion Regulation', 'Child and Adolescent Mental Health', 'Workplace Spirituality']::text[],
-  '/editorial-board/dr_tanu.jpeg', NULL, 8, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr_tanu.jpeg', NULL, 3, true, NOW(), NOW(), NOW()
 ),
 (
   'board-pooja-rana',
@@ -161,7 +161,7 @@ VALUES
   'India', NULL,
   'Dr. Pooja Rana is a Professor and PhD Programme Head at Amity University Haryana with over two decades of distinguished experience. An award-winning scholar, she has authored several academic books on journalism and media studies widely referenced in higher education curricula across India.',
   ARRAY['Media & Communication','Digital Media Governance','Journalism Studies','Communication Policy','Media Management']::text[],
-  '/editorial-board/Dr_pooja_rana.jpeg', NULL, 7, true, NOW(), NOW(), NOW()
+  '/editorial-board/Dr_pooja_rana.jpeg', NULL, 11, true, NOW(), NOW(), NOW()
 ),
 (
   'board-vikas-sharma',
@@ -172,7 +172,7 @@ VALUES
   'India', NULL,
   'Dr. Vikas Sharma holds an M.Phil. in Clinical Psychology from IHBAS, New Delhi and a Doctorate from the University of Delhi. He has published over 50 research papers and is a member of the Indian Association of Clinical Psychologists (IACP) and the Indian Society of Sleep Research.',
   ARRAY['Clinical Psychology','Cognitive Behaviour Therapy','Behavioural Medicine','Sleep Research','Psychological Assessment']::text[],
-  '/editorial-board/dr_vikas.jpeg', NULL, 10, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr_vikas.jpeg', NULL, 2, true, NOW(), NOW(), NOW()
 ),
 (
   'board-sanjay-jha',
@@ -183,7 +183,7 @@ VALUES
   'India', NULL,
   'Prof. Sanjay K. Jha is a scholar of exceptional intellectual range — a linguist, polyglot, and institution builder. Proficient in 10 Indian and 5 foreign languages, he has published over 200 research papers, 9 books, and is Chief Editor of four international journals. He is the recipient of 23 prestigious awards.',
   ARRAY['Applied Linguistics','Sanskrit & Indic Studies','Computational Linguistics','Indian Knowledge Systems','Machine Translation']::text[],
-  '/editorial-board/dr_sanjay.jpeg', NULL, 9, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr_sanjay.jpeg', NULL, 12, true, NOW(), NOW(), NOW()
 ),
 (
   'board-ravinder-kumar',
@@ -194,7 +194,7 @@ VALUES
   'India', NULL,
   'Dr. Ravinder Kumar is an Assistant Professor in the Dept. of Psychology at Central University of Karnataka, Kalaburagi.',
   ARRAY['Psychology']::text[],
-  '/editorial-board/dr_ravinder.jpeg', NULL, 12, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr_ravinder.jpeg', NULL, 5, true, NOW(), NOW(), NOW()
 ),
 (
   'board-neha-mishra',
@@ -205,7 +205,7 @@ VALUES
   'India', NULL,
   'Dr. Neha Mishra, LL.M., NET, Ph.D., is a legal scholar with over 12 years of professional experience, including 9 years of dedicated academic service. She specialises in Criminal Law with a focused research agenda encompassing public interest litigation and judicial activism.',
   ARRAY['Criminal Law','Public Interest Litigation','Judicial Activism','Comparative Law','Legal Scholarship']::text[],
-  '/editorial-board/dr_neha.jpeg', NULL, 11, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr_neha.jpeg', NULL, 14, true, NOW(), NOW(), NOW()
 ),
 (
   'board-alka-pandey',
@@ -216,7 +216,7 @@ VALUES
   'India', NULL,
   'Dr. Alka Pandey holds a PhD in Child Guidance and Family Counselling and a Post-Doctoral Fellowship from G.B. Pant University. She is a recipient of the ICAR-Junior Research Fellowship at All India 1st Rank, UGC-NET, and the Young Scientist Award. She has over 40 publications in Scopus-indexed journals.',
   ARRAY['Child Guidance & Counselling','Clinical Psychology','Human Development','Mental Health','Life Skills Training']::text[],
-  '/editorial-board/dr-alka-pandey.png', NULL, 14, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr-alka-pandey.png', NULL, 6, true, NOW(), NOW(), NOW()
 ),
 (
   'board-akshay-ohlan',
@@ -227,7 +227,7 @@ VALUES
   'India', NULL,
   'Dr. Akshay Ohlan holds a PhD in Psychology from Guru Jambheshwar University and is a five-time UGC-NET qualified academician. His research spans positive psychology, neuropsychology, and suicide prevention. His publications appear in Scopus- and UGC-CARE-indexed journals.',
   ARRAY['Positive Psychology','Neuropsychology','Suicide Prevention','Mental Health','Biopsychology']::text[],
-  '/editorial-board/dr-akshay.jpeg', NULL, 13, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr-akshay.jpeg', NULL, 7, true, NOW(), NOW(), NOW()
 ),
 (
   'board-ashwarya-raj-laxmi',
@@ -238,7 +238,7 @@ VALUES
   'India', NULL,
   'Dr. Ashwarya Raj Laxmi is a qualified Ayurvedic physician and clinical researcher specialising in Prasuti Tantra evum Stree Roga (Obstetrics & Gynaecology). Her practice integrates classical Shastraic knowledge with contemporary clinical protocols for women''s healthcare.',
   ARRAY['Ayurvedic Medicine','Women''s Health','Clinical Obstetrics','Integrative Healthcare','Nutritional Counselling']::text[],
-  '/editorial-board/dr_aishwarya.jpeg', NULL, 2, false, NOW(), NOW(), NOW()
+  '/editorial-board/dr_aishwarya.jpeg', NULL, 15, false, NOW(), NOW(), NOW()
 ),
 (
   'board-pragyendu',
@@ -249,7 +249,7 @@ VALUES
   'India', NULL,
   'Prof. Pragyendu is an Associate Professor in the Department of Applied Psychology at Sri Aurobindo College (Eve.), University of Delhi, with 19 years of teaching experience. She holds a PhD in Psychology from the University of Delhi and has been principal investigator on major funded projects from ICSSR, the Bureau of Police Research & Development (MHA), and the University of Delhi. An expert member at the Commission for Scientific and Technical Terminology (MHRD, Govt. of India), she has published over 40 research papers and two books. Her community outreach includes Participatory Rural Appraisal mental health programmes across six states and an operational 24x7 online counselling cell for college students.',
   ARRAY['National Security Psychology','Counter-Terrorism','Volunteerism','Counselling Psychology','Gratitude & Forgiveness','Rural Mental Health','Helping Behaviour','Happiness']::text[],
-  '/editorial-board/dr_Pragyendu.jpeg', NULL, 15, true, NOW(), NOW(), NOW()
+  '/editorial-board/dr_Pragyendu.jpeg', NULL, 4, true, NOW(), NOW(), NOW()
 )
 ON CONFLICT (id) DO UPDATE SET
   "firstName" = EXCLUDED."firstName",
