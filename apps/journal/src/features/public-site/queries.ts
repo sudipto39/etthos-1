@@ -105,7 +105,10 @@ export const getJournalInfo = unstable_cache(
       return {
         ...JOURNAL_INFO_DEFAULTS,
         ...mapped,
-        subjectArea: mapped.subjectArea || JOURNAL_INFO_DEFAULTS.subjectArea,
+        subjectArea:
+          !mapped.subjectArea || mapped.subjectArea === "Interdisciplinary"
+            ? JOURNAL_INFO_DEFAULTS.subjectArea
+            : mapped.subjectArea,
         subjectAreas:
           mapped.subjectAreas.length > 0
             ? mapped.subjectAreas
@@ -117,7 +120,7 @@ export const getJournalInfo = unstable_cache(
       return JOURNAL_INFO_DEFAULTS;
     }
   },
-  ["journal-info-v4"],
+  ["journal-info-v5"],
   { tags: ["journal-info"], revalidate: STATIC_REVALIDATE_SECONDS },
 );
 
@@ -347,7 +350,7 @@ export const getEditorialBoardMembers = unstable_cache(
       return [];
     }
   },
-  ["editorial-board-members-v4"],
+  ["editorial-board-members-v5"],
   { tags: ["editorial-board"], revalidate: STATIC_REVALIDATE_SECONDS },
 );
 
