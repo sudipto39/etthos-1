@@ -61,6 +61,28 @@ export const EDITORIAL_IMAGE_OVERRIDES: Record<string, string> = {
   "board-vikas-sharma": "/editorial-board/dr_vikas.jpeg",
 };
 
+export const EDITORIAL_BOARD_PRIORITY_ORDER: string[] = [
+  "board-priyanka-verma",
+  "board-vikas-sharma",
+  "board-tanu-kukreja",
+  "board-pragyendu",
+  "board-ravinder-kumar",
+  "board-alka-pandey",
+  "board-akshay-ohlan",
+  "board-pcs-devara",
+  "board-anu-gauba",
+  "board-luxita-sharma",
+  "board-pooja-rana",
+  "board-sanjay-jha",
+  "board-pallavi-beri",
+  "board-neha-mishra",
+];
+
+export const ISSUE_FULL_VOLUME_PDFS: Record<string, string> = {
+  "volume-1-issue-1":
+    "/publications/vol-1-issue-1/11-ejhbap-vol-1-issue-1-december-2026-complete-volume.pdf",
+};
+
 export const HERO_CONFIG = {
   titleLineOne: "Etthos Journal",
   titleLineTwo: "Health, Behavior and Applied Psychology",
