@@ -67,8 +67,9 @@ export async function GET(req: NextRequest) {
               abstract: true,
               status: true,
               fileUrl: true,
+              dataAppendixUrl: true,
               updatedAt: true,
-              // Double-Blind: author details omitted completely from reviewer query
+              // Double-Blind: author details, titlePageUrl, and coverLetterUrl omitted completely from reviewer query
             },
           },
           editor: { select: USER_SELECT },
@@ -120,6 +121,9 @@ export async function GET(req: NextRequest) {
           ? {
               ...assignment.manuscript,
               fileUrl: isAccepted ? assignment.manuscript.fileUrl : null,
+              dataAppendixUrl: isAccepted
+                ? assignment.manuscript.dataAppendixUrl
+                : null,
             }
           : null,
       };

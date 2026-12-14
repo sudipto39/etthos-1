@@ -9,6 +9,17 @@ import { createAuditLog } from "@/server/audit";
 import type { Prisma, Role } from "@repo/database";
 import { z } from "zod";
 
+const fileUrlSchema = (label: string) =>
+  z
+    .string()
+    .refine(
+      (value) =>
+        value.startsWith("/") || z.string().url().safeParse(value).success,
+      {
+        message: `Invalid ${label} URL`,
+      },
+    );
+
 const manuscriptSchema = z.object({
   title: z.string().min(3),
   abstract: z.string().min(10, "Abstract must be at least 10 characters."),
@@ -25,16 +36,10 @@ const manuscriptSchema = z.object({
     ])
     .optional()
     .default("RESEARCH_ARTICLE"),
-  fileUrl: z
-    .string()
-    .refine(
-      (value) =>
-        value.startsWith("/") || z.string().url().safeParse(value).success,
-      {
-        message: "Invalid manuscript file URL",
-      },
-    )
-    .optional(),
+  fileUrl: fileUrlSchema("manuscript file"),
+  titlePageUrl: fileUrlSchema("title page file"),
+  coverLetterUrl: fileUrlSchema("cover letter file"),
+  dataAppendixUrl: fileUrlSchema("data appendix file").optional(),
   coverLetter: z.string().trim().max(5000).optional(),
   conflictOfInterest: z.string().trim().max(2000).optional(),
   fundingInfo: z.string().trim().max(2000).optional(),
@@ -92,6 +97,9 @@ export async function POST(req: NextRequest) {
         keywords: parsed.keywords || [],
         articleType: parsed.articleType,
         fileUrl: parsed.fileUrl,
+        titlePageUrl: parsed.titlePageUrl,
+        coverLetterUrl: parsed.coverLetterUrl,
+        dataAppendixUrl: parsed.dataAppendixUrl,
         coverLetter: parsed.coverLetter,
         conflictOfInterest: parsed.conflictOfInterest,
         fundingInfo: parsed.fundingInfo,
