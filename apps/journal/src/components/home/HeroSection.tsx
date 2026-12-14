@@ -18,7 +18,7 @@ export async function HeroSection() {
   const heroTitleLineTwo = HERO_CONFIG.titleLineTwo;
 
   return (
-    <section className="relative overflow-hidden border-b border-border bg-[#132238] py-20 text-[#f7f3ec] md:py-32">
+    <section className="relative overflow-hidden border-b border-border bg-[#132238] py-16 text-[#f7f3ec] md:py-24">
       <div className="absolute inset-0 opacity-100">
         <div
           className="absolute inset-0"
@@ -90,13 +90,13 @@ export async function HeroSection() {
             asChild
             variant="outline"
             size="lg"
-            className="h-12 rounded-full px-8 text-base border border-white/22 bg-white/7 text-[#f7f3ec] hover:bg-white/12 hover:text-[#f7f3ec] backdrop-blur-sm"
+            className="h-12 rounded-full px-8 text-base border border-white/30 bg-white/10 text-[#f7f3ec] hover:bg-white/16 hover:text-[#f7f3ec] backdrop-blur-sm"
           >
             <Link href="/about/aims-scope">View Aims & Scope</Link>
           </Button>
         </div>
 
-        <div className="mx-auto mt-18 max-w-5xl border-t border-white/14 pt-10">
+        <div className="mx-auto mt-14 max-w-5xl border-t border-white/14 pt-8">
           <div className="mb-8 flex items-center justify-center gap-4 text-[11px] uppercase tracking-[0.26em] text-[#f7f3ec]/52">
             <span className="h-px w-10 bg-white/16" />
             Journal Profile

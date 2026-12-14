@@ -276,13 +276,7 @@ export function Navbar() {
                 </Link>
               </div>
             ) : null}
-            <button
-              type="button"
-              className="p-2 rounded-full text-[#132238] hover:bg-black/5 hover:text-[#132238] transition-colors cursor-pointer shrink-0"
-            >
-              <Search className="h-4 w-4" />
-              <span className="sr-only">Search</span>
-            </button>
+
             <div className="hidden xl:block">
               {mounted && currentUser ? (
                 <Link

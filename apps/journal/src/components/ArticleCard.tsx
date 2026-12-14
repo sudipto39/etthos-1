@@ -6,7 +6,7 @@ import type { PublicArticle } from "@/features/public-site/queries";
 
 export function ArticleCard({ article }: { article: PublicArticle }) {
   return (
-    <div className="group journal-panel relative overflow-hidden p-8 transition-all duration-300 hover:-translate-y-1 hover:border-secondary/25 hover:shadow-[0_24px_60px_-45px_rgba(19,34,56,0.3)]">
+    <div className="group journal-panel relative flex h-full flex-col overflow-hidden p-6 transition-all duration-300 hover:-translate-y-1 hover:border-secondary/25 hover:shadow-[0_24px_60px_-45px_rgba(19,34,56,0.3)]">
       <div className="absolute inset-x-7 top-0 h-px bg-[hsl(var(--highlight)/0.72)]" />
       <div className="mb-5 flex items-center justify-between gap-3">
         <Badge
@@ -42,7 +42,7 @@ export function ArticleCard({ article }: { article: PublicArticle }) {
       </div>
 
       {article.keywords && article.keywords.length > 0 && (
-        <div className="mb-5 flex flex-wrap gap-1.5">
+        <div className="mb-4 flex flex-wrap gap-1.5">
           {article.keywords.slice(0, 3).map((kw) => (
             <span
               key={kw}
@@ -54,9 +54,9 @@ export function ArticleCard({ article }: { article: PublicArticle }) {
         </div>
       )}
 
-      <p className="journal-body mb-8 line-clamp-4">{article.abstract}</p>
+      <p className="journal-body mb-6 line-clamp-3">{article.abstract}</p>
 
-      <div className="flex items-center justify-between border-t border-border/90 pt-5">
+      <div className="mt-auto flex items-center justify-between border-t border-border/90 pt-4">
         <div className="journal-meta">
           Vol {article.volume}, Issue {article.issue}
           {article.doi && (

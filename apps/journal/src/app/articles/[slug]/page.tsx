@@ -29,6 +29,31 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+function toAbsoluteUrl(url: string, baseUrl: string): string {
+  const trimmed = url.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const normalizedBase = baseUrl.replace(/\/+$/, "");
+  const normalizedPath = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+  return `${normalizedBase}${normalizedPath}`;
+}
+
+function formatScholarDate(isoDate: string): string {
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) return isoDate;
+  const year = parsed.getUTCFullYear();
+  const month = String(parsed.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(parsed.getUTCDate()).padStart(2, "0");
+  return `${year}/${month}/${day}`;
+}
+
+function toLanguageCode(language?: string | null): string {
+  const normalized = language?.trim().toLowerCase();
+  if (!normalized || normalized === "english" || normalized === "en") {
+    return "en";
+  }
+  return normalized.length === 2 ? normalized : "en";
+}
+
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
@@ -40,28 +65,63 @@ export async function generateMetadata({
 
   if (!article) return {};
 
+  const baseUrl = journalInfo.websiteUrl.replace(/\/+$/, "");
+  const articleUrl = `${baseUrl}/articles/${article.slug}`;
+  const description =
+    article.abstract.length > 200
+      ? `${article.abstract.slice(0, 200)}...`
+      : article.abstract;
+  const authors = article.authors
+    .map((a) => a.name.trim())
+    .filter(Boolean);
+  const issns = Array.from(
+    new Set(
+      [journalInfo.issn, journalInfo.eissn]
+        .map((value) => value?.trim())
+        .filter((value): value is string => Boolean(value)),
+    ),
+  );
+  const pdfUrl = article.pdfUrl?.trim()
+    ? toAbsoluteUrl(article.pdfUrl, baseUrl)
+    : undefined;
+  const keywords = article.keywords
+    .map((k) => k.trim())
+    .filter(Boolean);
+
   return {
     title: article.title,
-    description: article.abstract.slice(0, 200) + "...",
+    description,
+    alternates: {
+      canonical: articleUrl,
+    },
     openGraph: {
       title: article.title,
-      description: article.abstract.slice(0, 200) + "...",
+      description,
       type: "article",
       publishedTime: article.publishedDate,
-      authors: article.authors.map((a) => a.name),
-      url: `${journalInfo.websiteUrl}/articles/${article.slug}`,
+      authors,
+      url: articleUrl,
     },
     other: {
       citation_title: article.title,
-      citation_author: article.authors.map((a) => a.name).join("; "),
-      citation_publication_date: article.publishedDate,
+      ...(authors.length > 0 ? { citation_author: authors } : {}),
+      citation_publication_date: formatScholarDate(article.publishedDate),
       citation_journal_title: journalInfo.name,
+      ...(issns.length === 1
+        ? { citation_issn: issns[0] }
+        : issns.length > 1
+          ? { citation_issn: issns }
+          : {}),
       citation_volume: String(article.volume),
       citation_issue: String(article.issue),
-      citation_pdf_url: article.pdfUrl || "",
+      ...(pdfUrl ? { citation_pdf_url: pdfUrl } : {}),
+      citation_abstract_html_url: articleUrl,
       citation_publisher: journalInfo.publisher,
-      citation_language: "en",
-      ...(article.doi ? { citation_doi: article.doi } : {}),
+      citation_language: toLanguageCode(journalInfo.language),
+      ...(keywords.length > 0
+        ? { citation_keywords: keywords.join("; ") }
+        : {}),
+      ...(article.doi?.trim() ? { citation_doi: article.doi.trim() } : {}),
       ...(article.pageStart
         ? { citation_firstpage: String(article.pageStart) }
         : {}),
