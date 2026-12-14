@@ -8,7 +8,7 @@ export async function Footer() {
 
   return (
     <footer className="mt-auto border-t border-border bg-[linear-gradient(180deg,hsl(var(--paper))_0%,hsl(var(--background))_100%)] text-foreground">
-      <div className="container mx-auto px-4 py-14 md:py-16">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-14 sm:px-6 md:py-16 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.15fr_0.9fr_0.9fr_1.2fr] md:gap-12">
           <div>
             <Link href="/" className="mb-6 inline-block">
@@ -23,7 +23,7 @@ export async function Footer() {
               Health, Behavior and Applied Psychology
             </p>
             <p className="max-w-sm text-[15px] leading-8 text-muted-foreground">
-              {journalInfo.description}
+              A peer-reviewed, open-access academic journal dedicated to advancing research in psychology and behavioural sciences.
             </p>
             <div className="mt-6">
               <a
@@ -164,12 +164,10 @@ export async function Footer() {
                   {journalInfo.contactEmail}
                 </a>
               </li>
-              {journalInfo.phone && (
-                <li className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 shrink-0 text-highlight" />
-                  <span>{journalInfo.phone}</span>
-                </li>
-              )}
+              <li className="flex items-center gap-3">
+                <Phone className="h-4 w-4 shrink-0 text-highlight" />
+                <span>{journalInfo.phone || "+91 72610 28965"}</span>
+              </li>
             </ul>
           </div>
         </div>

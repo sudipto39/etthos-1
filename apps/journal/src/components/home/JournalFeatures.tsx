@@ -30,7 +30,7 @@ export async function JournalFeatures() {
             return (
               <div
                 key={`${feature.eyebrow}-${feature.title}`}
-                className="group journal-panel relative overflow-hidden p-8 text-center transition-all duration-300 hover:-translate-y-1 hover:border-secondary/25"
+                className="group journal-panel relative flex h-full flex-col overflow-hidden p-8 text-center transition-all duration-300 hover:-translate-y-1 hover:border-secondary/25"
               >
                 <div className="absolute inset-x-8 top-0 h-px bg-[hsl(var(--highlight)/0.72)]" />
                 <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-secondary/10 text-secondary ring-1 ring-secondary/15 transition-colors duration-300 group-hover:bg-secondary group-hover:text-secondary-foreground">
