@@ -63,6 +63,9 @@ type ManuscriptRecord = {
   abstract?: string | null;
   status: string;
   fileUrl?: string | null;
+  titlePageUrl?: string | null;
+  coverLetterUrl?: string | null;
+  dataAppendixUrl?: string | null;
   publishedArticleId?: string | null;
   decisionNote?: string | null;
   keywords?: string[];
@@ -97,6 +100,7 @@ type ReviewAssignmentRecord = {
     abstract?: string | null;
     status: string;
     fileUrl?: string | null;
+    dataAppendixUrl?: string | null;
     updatedAt?: string;
     author?: {
       firstName?: string | null;
@@ -1061,6 +1065,57 @@ export default function DashboardPage() {
                               {manuscript.abstract}
                             </p>
                           )}
+                          {(manuscript.fileUrl ||
+                            manuscript.titlePageUrl ||
+                            manuscript.coverLetterUrl ||
+                            manuscript.dataAppendixUrl) && (
+                            <div className="mt-4 flex flex-wrap gap-2">
+                              {manuscript.fileUrl && (
+                                <Button asChild type="button" size="sm" variant="outline">
+                                  <a
+                                    href={manuscript.fileUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    Blind Manuscript
+                                  </a>
+                                </Button>
+                              )}
+                              {manuscript.titlePageUrl && (
+                                <Button asChild type="button" size="sm" variant="outline">
+                                  <a
+                                    href={manuscript.titlePageUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    Title Page
+                                  </a>
+                                </Button>
+                              )}
+                              {manuscript.coverLetterUrl && (
+                                <Button asChild type="button" size="sm" variant="outline">
+                                  <a
+                                    href={manuscript.coverLetterUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    Cover Letter
+                                  </a>
+                                </Button>
+                              )}
+                              {manuscript.dataAppendixUrl && (
+                                <Button asChild type="button" size="sm" variant="outline">
+                                  <a
+                                    href={manuscript.dataAppendixUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    Data Appendix
+                                  </a>
+                                </Button>
+                              )}
+                            </div>
+                          )}
                           {manuscript.assignments.length > 0 && (
                             <div className="mt-4 grid gap-3">
                               {manuscript.assignments.map((assignment) => (
@@ -1293,20 +1348,40 @@ export default function DashboardPage() {
                                 ) : null}
 
                                 {assignment.manuscript?.fileUrl ? (
-                                  <Button
-                                    asChild
-                                    type="button"
-                                    size="sm"
-                                    variant="outline"
-                                  >
-                                    <a
-                                      href={assignment.manuscript.fileUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
+                                  <>
+                                    <Button
+                                      asChild
+                                      type="button"
+                                      size="sm"
+                                      variant="outline"
                                     >
-                                      View Manuscript File
-                                    </a>
-                                  </Button>
+                                      <a
+                                        href={assignment.manuscript.fileUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        View Manuscript File
+                                      </a>
+                                    </Button>
+                                    {assignment.manuscript.dataAppendixUrl ? (
+                                      <Button
+                                        asChild
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                      >
+                                        <a
+                                          href={
+                                            assignment.manuscript.dataAppendixUrl
+                                          }
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                        >
+                                          View Data Appendix
+                                        </a>
+                                      </Button>
+                                    ) : null}
+                                  </>
                                 ) : assignment.status === "ASSIGNED" ? (
                                   <span className="self-center text-xs text-muted-foreground">
                                     Accept the invitation to access the full manuscript file.
@@ -1660,6 +1735,61 @@ export default function DashboardPage() {
                                 </Button>
                               </div>
                             </div>
+
+                            {(manuscript.fileUrl ||
+                              manuscript.titlePageUrl ||
+                              manuscript.coverLetterUrl ||
+                              manuscript.dataAppendixUrl) && (
+                              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/40 pt-4">
+                                <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                  Files:
+                                </span>
+                                {manuscript.fileUrl && (
+                                  <Button asChild type="button" size="sm" variant="outline">
+                                    <a
+                                      href={manuscript.fileUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      Blind Manuscript
+                                    </a>
+                                  </Button>
+                                )}
+                                {manuscript.titlePageUrl && (
+                                  <Button asChild type="button" size="sm" variant="outline">
+                                    <a
+                                      href={manuscript.titlePageUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      Title Page
+                                    </a>
+                                  </Button>
+                                )}
+                                {manuscript.coverLetterUrl && (
+                                  <Button asChild type="button" size="sm" variant="outline">
+                                    <a
+                                      href={manuscript.coverLetterUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      Cover Letter
+                                    </a>
+                                  </Button>
+                                )}
+                                {manuscript.dataAppendixUrl && (
+                                  <Button asChild type="button" size="sm" variant="outline">
+                                    <a
+                                      href={manuscript.dataAppendixUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
+                                      Data Appendix
+                                    </a>
+                                  </Button>
+                                )}
+                              </div>
+                            )}
 
                             {/* 1. Preliminary Editorial Screening */}
                             {isScreening && (

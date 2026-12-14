@@ -3,12 +3,26 @@ import path from "path";
 import { randomUUID } from "crypto";
 import { env } from "@/server/env";
 
-const ALLOWED_FILE_TYPES = new Map<string, string>([
+export type UploadKind =
+  | "manuscript"
+  | "title-page"
+  | "cover-letter"
+  | "data-appendix";
+
+const DOCUMENT_FILE_TYPES = new Map<string, string>([
   ["application/pdf", ".pdf"],
   ["application/msword", ".doc"],
   [
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     ".docx",
+  ],
+]);
+
+const APPENDIX_FILE_TYPES = new Map<string, string>([
+  ...DOCUMENT_FILE_TYPES,
+  [
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".xlsx",
   ],
 ]);
 
@@ -27,13 +41,26 @@ function getUploadRoot() {
     : path.join(process.cwd(), "public", "uploads", "manuscripts");
 }
 
-export async function saveManuscriptFile(file: File) {
-  const extension =
-    ALLOWED_FILE_TYPES.get(file.type) ||
-    path.extname(file.name || "").toLowerCase();
+export async function saveManuscriptFile(
+  file: File,
+  kind: UploadKind = "manuscript",
+) {
+  const allowedTypes =
+    kind === "data-appendix" ? APPENDIX_FILE_TYPES : DOCUMENT_FILE_TYPES;
+  const allowedExtensions =
+    kind === "data-appendix"
+      ? [".pdf", ".doc", ".docx", ".xlsx"]
+      : [".pdf", ".doc", ".docx"];
 
-  if (!extension || ![".pdf", ".doc", ".docx"].includes(extension)) {
-    throw new Error("Only PDF, DOC, and DOCX files are allowed");
+  const extension =
+    allowedTypes.get(file.type) || path.extname(file.name || "").toLowerCase();
+
+  if (!extension || !allowedExtensions.includes(extension)) {
+    throw new Error(
+      kind === "data-appendix"
+        ? "Only XLSX, PDF, DOC, and DOCX files are allowed for data appendices"
+        : "Only PDF, DOC, and DOCX files are allowed",
+    );
   }
 
   const maxBytes = env.MAX_UPLOAD_MB * 1024 * 1024;
@@ -47,8 +74,8 @@ export async function saveManuscriptFile(file: File) {
   const folder = path.join(getUploadRoot(), year, month);
   await mkdir(folder, { recursive: true });
 
-  const safeName = sanitizeBaseName(file.name || "manuscript");
-  const fileName = `${safeName || "manuscript"}-${randomUUID()}${extension}`;
+  const safeName = sanitizeBaseName(file.name || kind);
+  const fileName = `${safeName || kind}-${randomUUID()}${extension}`;
   const absolutePath = path.join(folder, fileName);
   const bytes = Buffer.from(await file.arrayBuffer());
   await writeFile(absolutePath, bytes);

@@ -367,6 +367,9 @@ model Manuscript {
   status             Status             @default(SUBMITTED)
   articleType        ArticleType        @default(RESEARCH_ARTICLE)
   fileUrl            String?
+  titlePageUrl       String?
+  coverLetterUrl     String?
+  dataAppendixUrl    String?
   editorNotes        String?
   decisionNote       String?
   deskRejectReason   String?

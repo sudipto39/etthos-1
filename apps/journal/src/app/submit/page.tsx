@@ -34,6 +34,9 @@ export default function SubmitPage() {
 
   const [coAuthors, setCoAuthors] = useState<CoAuthor[]>([]);
   const [file, setFile] = useState<File | null>(null);
+  const [titlePageFile, setTitlePageFile] = useState<File | null>(null);
+  const [coverLetterFile, setCoverLetterFile] = useState<File | null>(null);
+  const [dataAppendixFile, setDataAppendixFile] = useState<File | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -49,6 +52,8 @@ export default function SubmitPage() {
     titleCount >= 3 &&
     abstractCount >= 50 &&
     !!file &&
+    !!titlePageFile &&
+    !!coverLetterFile &&
     formData.doubleBlindConfirmed &&
     formData.apcAgreed &&
     formData.noRefundAgreed &&
@@ -117,7 +122,15 @@ export default function SubmitPage() {
 
     try {
       if (!file) {
-        throw new Error("Please upload your manuscript file.");
+        throw new Error("Please upload your anonymized manuscript file.");
+      }
+
+      if (!titlePageFile) {
+        throw new Error("Please upload your Title Page file.");
+      }
+
+      if (!coverLetterFile) {
+        throw new Error("Please upload your Cover Letter file.");
       }
 
       if (!formData.doubleBlindConfirmed) {
@@ -132,18 +145,44 @@ export default function SubmitPage() {
         );
       }
 
-      // Step 1: Upload manuscript file
-      const uploadForm = new FormData();
-      uploadForm.append("file", file);
-      const uploadResponse = await fetch("/api/uploads/manuscript", {
-        method: "POST",
-        body: uploadForm,
-      });
+      const uploadSubmissionFile = async (
+        selectedFile: File,
+        kind: "manuscript" | "title-page" | "cover-letter" | "data-appendix",
+        label: string,
+      ) => {
+        const uploadForm = new FormData();
+        uploadForm.append("file", selectedFile);
+        uploadForm.append("kind", kind);
+        const uploadResponse = await fetch("/api/uploads/manuscript", {
+          method: "POST",
+          body: uploadForm,
+        });
 
-      const uploadJson = await uploadResponse.json();
-      if (!uploadResponse.ok) {
-        throw new Error(uploadJson.error || "Failed to upload manuscript file");
-      }
+        const uploadJson = await uploadResponse.json();
+        if (!uploadResponse.ok) {
+          throw new Error(uploadJson.error || `Failed to upload ${label}`);
+        }
+        return uploadJson.file.url as string;
+      };
+
+      // Step 1: Upload required and optional submission files in parallel
+      const [manuscriptUrl, titlePageUrl, coverLetterUrl, dataAppendixUrl] =
+        await Promise.all([
+          uploadSubmissionFile(file, "manuscript", "manuscript file"),
+          uploadSubmissionFile(titlePageFile, "title-page", "title page file"),
+          uploadSubmissionFile(
+            coverLetterFile,
+            "cover-letter",
+            "cover letter file",
+          ),
+          dataAppendixFile
+            ? uploadSubmissionFile(
+                dataAppendixFile,
+                "data-appendix",
+                "data appendix file",
+              )
+            : Promise.resolve(undefined),
+        ]);
 
       // Step 2: Build submission payload
       const keywordsArray = formData.keywords
@@ -165,7 +204,10 @@ export default function SubmitPage() {
         articleType: formData.articleType,
         abstract: formData.abstract.trim(),
         keywords: keywordsArray,
-        fileUrl: uploadJson.file.url as string,
+        fileUrl: manuscriptUrl,
+        titlePageUrl,
+        coverLetterUrl,
+        dataAppendixUrl,
         coverLetter: formData.coverLetter.trim() || undefined,
         conflictOfInterest: formData.conflictOfInterest.trim() || undefined,
         fundingInfo: formData.fundingInfo.trim() || undefined,
@@ -501,30 +543,98 @@ export default function SubmitPage() {
               </div>
             </div>
 
-            {/* 7. Manuscript File Upload */}
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold text-primary">
-                Anonymized Manuscript File *
-              </label>
-              <div className="rounded-xl border border-secondary/20 bg-secondary/5 p-3 mb-2 text-xs text-muted-foreground">
-                <strong className="text-secondary block font-medium mb-0.5">
-                  Double-Blind Peer Review Requirement:
-                </strong>
-                Ensure this file has <strong>no author names</strong>, affiliations,
-                contact details, or identifying acknowledgments. Upload PDF, DOC, or DOCX (up to 10MB).
+            {/* 7. Submission Files Upload */}
+            <div className="space-y-5 rounded-2xl border border-border/80 bg-[hsl(var(--paper)/0.5)] p-5">
+              <h4 className="font-medium text-primary text-sm">
+                Submission Files
+              </h4>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-primary">
+                  Anonymized Manuscript File *
+                </label>
+                <div className="rounded-xl border border-secondary/20 bg-secondary/5 p-3 mb-2 text-xs text-muted-foreground">
+                  <strong className="text-secondary block font-medium mb-0.5">
+                    Double-Blind Peer Review Requirement:
+                  </strong>
+                  Ensure this file has <strong>no author names</strong>, affiliations,
+                  contact details, or identifying acknowledgments. Upload PDF, DOC, or DOCX (up to 10MB).
+                </div>
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  required
+                  className="w-full rounded-md border border-input bg-background px-4 py-3 focus:outline-none focus:ring-1 focus:ring-primary text-sm"
+                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                />
+                {file && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Selected: {file.name}
+                  </p>
+                )}
               </div>
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                required
-                className="w-full rounded-md border border-input bg-background px-4 py-3 focus:outline-none focus:ring-1 focus:ring-primary text-sm"
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
-              />
-              {file && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Selected: {file.name}
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-primary">
+                  Title Page *
+                </label>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Include full author names, affiliations, corresponding author contact details, and acknowledgments. Kept confidential from reviewers (visible to Editors/Admins only). PDF, DOC, or DOCX (up to 10MB).
                 </p>
-              )}
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  required
+                  className="w-full rounded-md border border-input bg-background px-4 py-3 focus:outline-none focus:ring-1 focus:ring-primary text-sm"
+                  onChange={(e) => setTitlePageFile(e.target.files?.[0] || null)}
+                />
+                {titlePageFile && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Selected: {titlePageFile.name}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-primary">
+                  Cover Letter File *
+                </label>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Formal cover letter addressed to the Editor-in-Chief. Kept confidential from reviewers. PDF, DOC, or DOCX (up to 10MB).
+                </p>
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  required
+                  className="w-full rounded-md border border-input bg-background px-4 py-3 focus:outline-none focus:ring-1 focus:ring-primary text-sm"
+                  onChange={(e) => setCoverLetterFile(e.target.files?.[0] || null)}
+                />
+                {coverLetterFile && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Selected: {coverLetterFile.name}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-primary">
+                  Data Appendix / Supplementary File (Optional)
+                </label>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Attach supporting datasets, tables, or supplementary materials. Ensure no identifying author details if meant for peer review. XLSX, PDF, DOC, or DOCX (up to 10MB).
+                </p>
+                <input
+                  type="file"
+                  accept=".xlsx,.pdf,.doc,.docx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  className="w-full rounded-md border border-input bg-background px-4 py-3 focus:outline-none focus:ring-1 focus:ring-primary text-sm"
+                  onChange={(e) => setDataAppendixFile(e.target.files?.[0] || null)}
+                />
+                {dataAppendixFile && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Selected: {dataAppendixFile.name}
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* 8. Mandatory Policy Checkboxes */}
@@ -625,7 +735,7 @@ export default function SubmitPage() {
                 </p>
               ) : !submitReady ? (
                 <p className="mt-3 text-center text-xs text-muted-foreground">
-                  Please complete the title, abstract (50+ chars), attach the file, and accept all required policy checkboxes to proceed.
+                  Please complete the title, abstract (50+ chars), attach the manuscript, title page, and cover letter files, and accept all required policy checkboxes to proceed.
                 </p>
               ) : null}
             </div>
