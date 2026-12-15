@@ -4,7 +4,121 @@ import { Button } from "@/components/ui/button";
 import { Calendar, Download, FileText, User } from "lucide-react";
 import type { PublicArticle } from "@/features/public-site/queries";
 
-export function ArticleCard({ article }: { article: PublicArticle }) {
+export function ArticleCard({
+  article,
+  variant = "card",
+}: {
+  article: PublicArticle;
+  variant?: "card" | "list";
+}) {
+  if (variant === "list") {
+    return (
+      <article className="group flex flex-col gap-4 py-7 first:pt-2 last:pb-2 sm:flex-row sm:items-start sm:gap-8">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            <span className="font-medium text-secondary">{article.type}</span>
+            <span aria-hidden="true">·</span>
+            <span>{article.date}</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Vol. {article.volume}, Issue {article.issue}
+            </span>
+            {article.doi && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-medium text-secondary/85">
+                  DOI: {article.doi}
+                </span>
+              </>
+            )}
+          </div>
+
+          <h3 className="mt-2 font-serif text-xl font-semibold leading-snug text-primary transition-colors group-hover:text-secondary sm:text-[1.45rem]">
+            <Link
+              href={`/articles/${article.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:underline underline-offset-4"
+            >
+              {article.title}
+            </Link>
+          </h3>
+
+          <div className="mt-2 flex flex-wrap items-center gap-x-1 text-xs text-[hsl(var(--ink-soft))] sm:text-sm">
+            <User className="mr-1 h-3.5 w-3.5 shrink-0 opacity-75" />
+            {article.authors.map((a, i) => (
+              <span key={i}>
+                {a.name}
+                {i < article.authors.length - 1 ? "," : ""}
+              </span>
+            ))}
+          </div>
+
+          <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            {article.abstract}
+          </p>
+
+          {article.keywords && article.keywords.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {article.keywords.slice(0, 3).map((kw) => (
+                <span
+                  key={kw}
+                  className="rounded border border-border/70 bg-background/70 px-2 py-0.5 text-xs text-muted-foreground"
+                >
+                  {kw}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2 pt-0.5 sm:w-28 sm:flex-col sm:items-stretch">
+          <Button
+            asChild
+            size="sm"
+            className="h-8 gap-1.5 rounded-md text-xs font-medium"
+          >
+            <Link
+              href={`/articles/${article.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Read
+            </Link>
+          </Button>
+          {article.pdfUrl ? (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 rounded-md border-border/80 bg-background/80 text-xs font-medium"
+            >
+              <a
+                href={article.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                PDF
+              </a>
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled
+              className="h-8 gap-1.5 rounded-md border-border/80 text-xs font-medium"
+            >
+              <Download className="h-3.5 w-3.5" />
+              PDF
+            </Button>
+          )}
+        </div>
+      </article>
+    );
+  }
+
   return (
     <div className="group journal-panel relative flex h-full flex-col overflow-hidden p-6 transition-all duration-300 hover:-translate-y-1 hover:border-secondary/25 hover:shadow-[0_24px_60px_-45px_rgba(19,34,56,0.3)]">
       <div className="absolute inset-x-7 top-0 h-px bg-[hsl(var(--highlight)/0.72)]" />

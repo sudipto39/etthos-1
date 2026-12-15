@@ -73,9 +73,9 @@ export default async function IssuePage({ params }: PageProps) {
             Articles in this Issue
           </h2>
 
-          <div className="space-y-6">
+          <div className="divide-y divide-border/70">
             {issueArticles.map((article) => (
-              <ArticleCard key={article.id} article={article} />
+              <ArticleCard key={article.id} article={article} variant="list" />
             ))}
           </div>
 
