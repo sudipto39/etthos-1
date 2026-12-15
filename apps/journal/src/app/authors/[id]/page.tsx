@@ -146,9 +146,13 @@ export default async function AuthorProfilePage({ params }: PageProps) {
               Publications in {journalInfo.shortName}
             </h2>
             {authorArticles.length > 0 ? (
-              <div className="space-y-6">
+              <div className="divide-y divide-border/70">
                 {authorArticles.map((article) => (
-                  <ArticleCard key={article.id} article={article} />
+                  <ArticleCard
+                    key={article.id}
+                    article={article}
+                    variant="list"
+                  />
                 ))}
               </div>
             ) : (

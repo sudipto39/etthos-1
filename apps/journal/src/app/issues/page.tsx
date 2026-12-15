@@ -71,9 +71,13 @@ export default async function IssuesPage({ searchParams }: IssuesPageProps) {
             </div>
 
             {articles.length > 0 ? (
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+              <div className="divide-y divide-border/70">
                 {articles.map((article) => (
-                  <ArticleCard key={article.id} article={article} />
+                  <ArticleCard
+                    key={article.id}
+                    article={article}
+                    variant="list"
+                  />
                 ))}
               </div>
             ) : (
