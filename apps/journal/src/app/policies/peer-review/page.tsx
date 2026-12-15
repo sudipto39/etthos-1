@@ -56,7 +56,7 @@ export default function PeerReviewPolicyPage() {
       />
 
       <div className="container mx-auto px-4 py-16">
-        <div className="max-w-4xl mx-auto space-y-10">
+        <div className="max-w-6xl mx-auto space-y-10">
           
           {/* Commitment Section */}
           <section className="rounded-[1.75rem] border border-border bg-card p-8 shadow-[0_20px_60px_-48px_rgba(19,34,56,0.42)]">

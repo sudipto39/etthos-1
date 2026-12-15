@@ -48,7 +48,7 @@ export async function LatestArticles() {
           </div>
         ) : (
           <>
-            <div className="divide-y divide-border/70">
+            <div className="space-y-4">
               {articles.slice(0, 4).map((article) => (
                 <ArticleCard
                   key={article.id}

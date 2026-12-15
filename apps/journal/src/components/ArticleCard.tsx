@@ -13,7 +13,7 @@ export function ArticleCard({
 }) {
   if (variant === "list") {
     return (
-      <article className="group flex flex-col gap-4 py-7 first:pt-2 last:pb-2 sm:flex-row sm:items-start sm:gap-8">
+      <article className="group flex flex-col gap-4 rounded-2xl border border-border/80 bg-card/85 px-5 py-4 transition-all duration-200 hover:border-secondary/35 hover:shadow-[0_14px_34px_-24px_rgba(19,34,56,0.28)] sm:flex-row sm:items-center sm:gap-6 sm:px-6 sm:py-5">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <span className="font-medium text-secondary">{article.type}</span>
@@ -33,7 +33,7 @@ export function ArticleCard({
             )}
           </div>
 
-          <h3 className="mt-2 font-serif text-xl font-semibold leading-snug text-primary transition-colors group-hover:text-secondary sm:text-[1.45rem]">
+          <h3 className="mt-1.5 font-serif text-lg font-semibold leading-snug text-primary transition-colors group-hover:text-secondary sm:text-[1.3rem]">
             <Link
               href={`/articles/${article.slug}`}
               target="_blank"
@@ -44,7 +44,7 @@ export function ArticleCard({
             </Link>
           </h3>
 
-          <div className="mt-2 flex flex-wrap items-center gap-x-1 text-xs text-[hsl(var(--ink-soft))] sm:text-sm">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-1 text-xs text-[hsl(var(--ink-soft))] sm:text-sm">
             <User className="mr-1 h-3.5 w-3.5 shrink-0 opacity-75" />
             {article.authors.map((a, i) => (
               <span key={i}>
@@ -54,16 +54,16 @@ export function ArticleCard({
             ))}
           </div>
 
-          <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {article.abstract}
           </p>
 
           {article.keywords && article.keywords.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
               {article.keywords.slice(0, 3).map((kw) => (
                 <span
                   key={kw}
-                  className="rounded border border-border/70 bg-background/70 px-2 py-0.5 text-xs text-muted-foreground"
+                  className="rounded-full border border-border/70 bg-background/70 px-2.5 py-0.5 text-[11px] text-muted-foreground"
                 >
                   {kw}
                 </span>
@@ -72,7 +72,7 @@ export function ArticleCard({
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 pt-0.5 sm:w-28 sm:flex-col sm:items-stretch">
+        <div className="flex shrink-0 items-center gap-2 sm:w-24 sm:flex-col sm:items-stretch">
           <Button
             asChild
             size="sm"

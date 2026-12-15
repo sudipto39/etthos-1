@@ -3,6 +3,7 @@ import {
   getAuthorProfileBySlug,
   getJournalInfo,
 } from "@/features/public-site/queries";
+import { getEditorialImage } from "@/features/public-site/images";
 import { notFound } from "next/navigation";
 import { Mail, MapPin, Globe, BookOpen } from "lucide-react";
 import Image from "next/image";
@@ -46,14 +47,16 @@ export default async function AuthorProfilePage({ params }: PageProps) {
     notFound();
   }
 
+  const editorialImage = getEditorialImage(member.image, member.id);
+
   return (
     <>
       <div className="bg-primary text-primary-foreground py-12">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto flex flex-col md:flex-row gap-6 items-start">
-            {member.image ? (
+          <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-6 items-start">
+            {editorialImage ? (
               <Image
-                src={member.image}
+                src={editorialImage}
                 alt={member.name}
                 width={120}
                 height={120}
@@ -110,8 +113,8 @@ export default async function AuthorProfilePage({ params }: PageProps) {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-16">
-        <div className="max-w-4xl mx-auto space-y-12">
+      <div className="container mx-auto px-4 py-12">
+        <div className="max-w-6xl mx-auto space-y-10">
           {/* Expertise */}
           <section>
             <h2 className="font-serif font-bold text-xl text-primary mb-4">
@@ -121,7 +124,7 @@ export default async function AuthorProfilePage({ params }: PageProps) {
               {member.expertise.map((area) => (
                 <span
                   key={area}
-                  className="text-sm px-3 py-1 rounded-full bg-secondary/10 text-secondary font-medium"
+                  className="rounded-full border border-[hsl(var(--highlight)/0.25)] bg-[hsl(var(--highlight)/0.1)] px-3.5 py-1 text-xs font-medium text-[hsl(var(--highlight))]"
                 >
                   {area}
                 </span>
@@ -146,7 +149,7 @@ export default async function AuthorProfilePage({ params }: PageProps) {
               Publications in {journalInfo.shortName}
             </h2>
             {authorArticles.length > 0 ? (
-              <div className="divide-y divide-border/70">
+              <div className="space-y-4">
                 {authorArticles.map((article) => (
                   <ArticleCard
                     key={article.id}

@@ -55,7 +55,7 @@ export default async function IssuesPage({ searchParams }: IssuesPageProps) {
       />
 
       <div className="container mx-auto px-4 py-16">
-        <div className="mx-auto max-w-5xl space-y-16">
+        <div className="mx-auto max-w-6xl space-y-16">
           {/* Published Papers Shown Directly */}
           <section>
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
@@ -71,7 +71,7 @@ export default async function IssuesPage({ searchParams }: IssuesPageProps) {
             </div>
 
             {articles.length > 0 ? (
-              <div className="divide-y divide-border/70">
+              <div className="space-y-4">
                 {articles.map((article) => (
                   <ArticleCard
                     key={article.id}
