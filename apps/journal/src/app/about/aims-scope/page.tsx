@@ -68,7 +68,7 @@ export default async function AimsScopePage() {
       />
 
       <div className="container mx-auto px-4 py-16">
-        <div className="max-w-4xl mx-auto space-y-12">
+        <div className="max-w-6xl mx-auto space-y-12">
           {/* Aims Section */}
           <section className="rounded-[1.75rem] border border-border bg-card p-8 shadow-[0_20px_60px_-48px_rgba(19,34,56,0.42)]">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.28em] text-secondary">

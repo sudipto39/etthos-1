@@ -49,7 +49,7 @@ export default async function IssuePage({ params }: PageProps) {
       />
 
       <div className="container mx-auto px-4 py-16">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           {/* Issue Info */}
           <div className="journal-shell mb-12 flex flex-wrap items-center justify-between gap-6 p-7">
             <div>
@@ -73,7 +73,7 @@ export default async function IssuePage({ params }: PageProps) {
             Articles in this Issue
           </h2>
 
-          <div className="divide-y divide-border/70">
+          <div className="space-y-4">
             {issueArticles.map((article) => (
               <ArticleCard key={article.id} article={article} variant="list" />
             ))}

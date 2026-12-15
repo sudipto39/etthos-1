@@ -38,14 +38,14 @@ export default async function ArticlesPage({
       />
 
       <div className="container mx-auto px-4 py-16">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           <div className="mb-10 text-center">
             <p className="journal-kicker mb-3">Research Archive</p>
             <h2 className="journal-heading text-3xl font-bold md:text-[2.35rem]">
               Published scholarship across issues and themes
             </h2>
           </div>
-          <div className="divide-y divide-border/70">
+          <div className="space-y-4">
             {articles.map((article) => (
               <ArticleCard key={article.id} article={article} variant="list" />
             ))}

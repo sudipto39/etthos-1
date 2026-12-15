@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/PageHeader";
 import { getEditorialBoardMembers } from "@/features/public-site/queries";
 import { getEditorialImage } from "@/features/public-site/images";
-import { Mail, MapPin, Globe } from "lucide-react";
+import { ArrowRight, Mail, MapPin, Globe } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -22,30 +22,16 @@ export default async function EditorialBoardPage() {
         description="Meet the distinguished scholars and practitioners guiding the Etthos Journal of Health, Behavior and Applied Psychology."
       />
 
-      <div className="container mx-auto px-4 py-16">
-        <div className="mx-auto mb-10 max-w-4xl text-center">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.32em] text-secondary">
-            Academic Leadership
-          </p>
-          <h2 className="font-serif text-3xl font-bold text-primary">
-            Scholars guiding editorial quality and integrity
-          </h2>
-          <p className="mt-4 text-muted-foreground leading-7">
-            The journal is supported by academics and practitioners with
-            institutional affiliations, disciplinary expertise, and a shared
-            commitment to rigorous review standards.
-          </p>
-        </div>
-
+      <div className="container mx-auto px-4 py-10">
         {/* All Board Members */}
-        <div className="space-y-8">
+        <div className="space-y-6">
           {sortedBoard.map((member) => {
             const editorialImage = getEditorialImage(member.image, member.id);
 
             return (
-              <div
+              <article
                 key={member.id}
-                className="rounded-[1.75rem] border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-secondary/25 hover:shadow-[0_24px_65px_-50px_rgba(19,34,56,0.42)] md:p-8"
+                className="group relative cursor-pointer rounded-[1.75rem] border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-secondary/35 hover:shadow-[0_24px_65px_-50px_rgba(19,34,56,0.42)] md:p-8"
               >
                 <div className="flex flex-col md:flex-row gap-6">
                   {/* Photo or Avatar */}
@@ -80,9 +66,15 @@ export default async function EditorialBoardPage() {
                           {member.role}
                         </span>
                       </div>
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-secondary group-hover:underline">
+                        Know More <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
                     </div>
-                    <h3 className="font-serif font-bold text-xl text-primary mb-1 hover:text-secondary transition-colors">
-                      <Link href={`/authors/${member.slug}`}>
+                    <h3 className="font-serif font-bold text-xl text-primary mb-1 group-hover:text-secondary transition-colors">
+                      <Link
+                        href={`/authors/${member.slug}`}
+                        className="after:absolute after:inset-0 focus:outline-none"
+                      >
                         {member.name}
                       </Link>
                     </h3>
@@ -101,7 +93,7 @@ export default async function EditorialBoardPage() {
                       {member.email && (
                         <a
                           href={`mailto:${member.email}`}
-                          className="inline-flex items-center gap-1 hover:text-secondary transition-colors"
+                          className="relative z-10 inline-flex items-center gap-1 hover:text-secondary transition-colors"
                         >
                           <Mail className="h-3.5 w-3.5" />
                           {member.email}
@@ -116,7 +108,7 @@ export default async function EditorialBoardPage() {
                           href={`https://orcid.org/${member.orcid}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 hover:text-secondary transition-colors"
+                          className="relative z-10 inline-flex items-center gap-1 hover:text-secondary transition-colors"
                         >
                           <Globe className="h-3.5 w-3.5" />
                           ORCID: {member.orcid}
@@ -142,7 +134,7 @@ export default async function EditorialBoardPage() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>

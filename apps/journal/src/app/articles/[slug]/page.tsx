@@ -269,7 +269,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
       {/* Header / Title Section */}
       <div className="border-b border-border bg-primary text-primary-foreground py-14 md:py-20">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             <div className="mb-5 flex flex-wrap items-center gap-3 text-sm">
               <Badge className="rounded-full border-0 bg-secondary/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-secondary-foreground">
                 {article.type}
